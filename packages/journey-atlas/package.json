@@ -1,0 +1,55 @@
+{
+  "name": "journey-atlas",
+  "version": "0.0.0",
+  "description": "A scroll-driven 3D globe journey page, as a package.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "schema", "assets"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./react": { "types": "./dist/react.d.ts", "import": "./dist/react.js" },
+    "./sprite-buddy": { "types": "./dist/sprite-buddy.d.ts", "import": "./dist/sprite-buddy.js" }
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.462.0",
+    "tailwind-merge": "^2.5.0",
+    "zod": "^4.0.0"
+  },
+  "peerDependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "framer-motion": "^12.6.5",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sprite-buddy": "*",
+    "three": "^0.170.0"
+  },
+  "peerDependenciesMeta": {
+    "@react-three/drei": { "optional": true },
+    "@react-three/fiber": { "optional": true },
+    "framer-motion": { "optional": true },
+    "react": { "optional": true },
+    "react-dom": { "optional": true },
+    "sprite-buddy": { "optional": true },
+    "three": { "optional": true }
+  },
+  "devDependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.170.0",
+    "framer-motion": "^12.6.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sprite-buddy": "link:../../../sprite-buddy",
+    "three": "^0.170.0",
+    "tsup": "^8.3.0"
+  }
+}

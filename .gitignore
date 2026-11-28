@@ -4,3 +4,9 @@ node_modules
 .DS_Store
 .env*
 .superpowers
+
+.impeccable
+dist
+coverage
+test-results
+*.tsbuildinfo

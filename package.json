@@ -1,0 +1,21 @@
+{
+  "name": "journey-atlas-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.9",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run && node --test scripts/",
+    "lint": "biome check .",
+    "build": "pnpm -r --if-present build",
+    "check:private": "node scripts/check-private.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}
