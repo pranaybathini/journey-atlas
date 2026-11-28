@@ -1,3 +1,4 @@
+import type { MotionValue } from "framer-motion";
 import {
   Component,
   type ErrorInfo,
@@ -19,6 +20,7 @@ import { StoryText } from "./story/StoryText";
 import { useScrollJourney } from "./story/useScrollJourney";
 import { useJourney } from "./useJourney";
 
+const LazyFlat = lazyClient<{ c: MotionValue<number> }>(() => import("./flat/FlatMap"));
 const LazyGlobe = lazyClient<JourneyGlobeProps>(() => import("./globe/JourneyGlobe"));
 
 /** Seconds the opening dive to the first place takes. */
@@ -106,6 +108,7 @@ function Story({ assets, renderer = "auto", narrator, className }: Omit<JourneyP
             <LazyGlobe c={c} compact={compact} assets={assets} onReady={onReady} />
           </GlobeBoundary>
         )}
+        {mode === "flat" && <LazyFlat c={c} />}
       </div>
 
       <Narrator
