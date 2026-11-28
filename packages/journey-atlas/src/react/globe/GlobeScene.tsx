@@ -1,0 +1,68 @@
+import type { MotionValue } from "framer-motion";
+import { useCallback, useMemo } from "react";
+import { useJourney } from "../useJourney";
+import { Atmosphere } from "./Atmosphere";
+import { Beacons } from "./Beacons";
+import { Globe } from "./Globe";
+import { type LabelMap, Rig } from "./Rig";
+import { Routes } from "./Routes";
+import { Stars } from "./Stars";
+import { TerrainPatch } from "./TerrainPatch";
+import { buildLegPaths } from "./legs";
+import { surfaceRadius } from "./terrain";
+import { useTextures } from "./textures";
+import { holesFor } from "./three";
+import type { Assets } from "./types";
+import { useTerrain } from "./useTerrain";
+
+export type SceneProps = {
+  c: MotionValue<number>;
+  labels: LabelMap;
+  assets: Assets;
+  onReady?: (() => void) | undefined;
+};
+
+/** Composition only: loads terrain and textures, builds route geometry once, and lays the layers out. */
+export function GlobeScene({ c, labels, assets, onReady }: SceneProps) {
+  const journey = useJourney();
+  const terrain = useTerrain(assets.terrain);
+  const patches = terrain.patches;
+  const urls = useMemo(
+    () => (terrain.ready ? [assets.earthTexture, ...patches.map((p) => p.image)] : []),
+    [terrain.ready, assets.earthTexture, patches],
+  );
+  const ready = useCallback(() => onReady?.(), [onReady]);
+  const tex = useTextures(urls, ready);
+  const earth = tex[assets.earthTexture];
+
+  const globeHoles = useMemo(() => holesFor(patches, undefined), [patches]);
+  const holes = useMemo(
+    () => new Map(patches.map((p) => [p.id, holesFor(patches, p.id)])),
+    [patches],
+  );
+  const paths = useMemo(
+    () => buildLegPaths(journey, (lat, lon) => surfaceRadius(patches, lat, lon)),
+    [journey, patches],
+  );
+  const stops = useMemo(() => Object.entries(journey.content.stops), [journey]);
+
+  return (
+    <>
+      <color attach="background" args={["#03060d"]} />
+      <Stars />
+      {earth && <Globe map={earth} holes={globeHoles} />}
+      <Atmosphere />
+      {patches.map((p) => {
+        const map = tex[p.image];
+        return map ? (
+          <TerrainPatch key={p.id} patch={p} map={map} holes={holes.get(p.id) ?? []} />
+        ) : null;
+      })}
+      <Routes paths={paths} c={c} />
+      <Beacons stops={stops} patches={patches} />
+      <Rig c={c} labels={labels} patches={patches} paths={paths} />
+    </>
+  );
+}
+
+export default GlobeScene;

@@ -1,0 +1,179 @@
+import { useFrame, useThree } from "@react-three/fiber";
+import type { MotionValue } from "framer-motion";
+import { type RefObject, useEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
+import { type View, activeLeg, formatKm, latLon, legT, pointAt, viewAt } from "../../core";
+import { useJourney } from "../useJourney";
+import type { LegPath } from "./legs";
+import { type Patch, surfaceRadius } from "./terrain";
+import { R, dir } from "./three";
+import { phoneJourney } from "./views";
+
+const HEADER = 64;
+/** Beyond this camera range (km) no label is shown: the world is too small to read them. */
+const LABELS_MAX_RANGE = 9000;
+/** Area names appear only once the camera is this close (km). */
+const AREA_MAX_RANGE = 70;
+
+const _view: View = { lat: 0, lon: 0, range: 0, tilt: 0 };
+const _head = new Float64Array(3);
+const _headV = new THREE.Vector3();
+const _up = new THREE.Vector3();
+const _north = new THREE.Vector3();
+const _target = new THREE.Vector3();
+const _cam = new THREE.Vector3();
+const _dir = new THREE.Vector3();
+const _p = new THREE.Vector3();
+
+export type LabelMap = RefObject<Map<string, HTMLElement>>;
+
+/** Drives the camera from the chapter position `c` and places the DOM labels over the canvas each frame. */
+export function Rig({
+  c,
+  labels,
+  patches,
+  paths,
+}: {
+  c: MotionValue<number>;
+  labels: LabelMap;
+  patches: readonly Patch[];
+  paths: readonly LegPath[];
+}) {
+  const journey = useJourney();
+  const phone = useMemo(() => phoneJourney(journey), [journey]);
+  const card = useRef<HTMLElement | null>(null);
+  const invalidate = useThree((s) => s.invalidate);
+
+  const anchors = useMemo(() => {
+    const m = new Map<string, THREE.Vector3>();
+    const at = (lat: number, lon: number) =>
+      dir(lat, lon).multiplyScalar(surfaceRadius(patches, lat, lon));
+    for (const [id, s] of Object.entries(journey.content.stops))
+      m.set(`stop:${id}`, at(s.lat, s.lon));
+    for (const a of journey.content.areas ?? []) m.set(`area:${a.id}`, at(a.lat, a.lon));
+    return m;
+  }, [journey, patches]);
+
+  useEffect(() => c.on("change", invalidate), [c, invalidate]);
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>("[data-narrator-card]");
+    if (!el) return;
+    card.current = el;
+    const ro = new ResizeObserver(() => invalidate());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [invalidate]);
+
+  useFrame(({ camera, size, clock }) => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const v0 = c.get();
+    const small = size.width < 1024;
+    const view = viewAt(small ? phone : journey, v0, _view);
+
+    // Mid-trip the camera drifts toward the traveller, the way map stories follow the thing that
+    // moves, because a railway or a highway bends away from the straight line the camera flies.
+    // The pull is zero at both ends of the trip, so every chapter still lands on its own framing.
+    const li = activeLeg(journey, v0);
+    const path = li >= 0 ? paths[li] : undefined;
+    const leg = li >= 0 ? journey.legs[li] : undefined;
+    let head: THREE.Vector3 | null = null;
+    if (path && leg) {
+      pointAt(path.pts, path.cum, legT(journey, li, v0), _head);
+      head = _headV.set(_head[0] ?? 0, _head[1] ?? 0, _head[2] ?? 0);
+      const [r0, r1] = leg.range;
+      const t = (v0 - r0) / (r1 - r0);
+      // a trip that ends mid-chapter happens while the camera is still close to the last stop,
+      // so following it would drag a low camera over empty country
+      if (t > 0 && t < 1 && Number.isInteger(r1)) {
+        const pull = Math.sin(Math.PI * t) ** 2 * (small ? 0.75 : 0.65);
+        const hl = latLon(_head);
+        view.lat += (hl.lat - view.lat) * pull;
+        view.lon += (hl.lon - view.lon) * pull;
+      }
+    }
+    if (v0 < 1) {
+      // the opening Earth turns slowly while the avatar talks; the sway eases out as the dive starts
+      view.lon +=
+        (1 - THREE.MathUtils.smoothstep(v0, 0, 0.6)) * 28 * Math.sin(clock.elapsedTime * 0.09);
+      invalidate();
+    }
+
+    // portrait phones see much less ground side to side: pull back on the close-ups
+    if (size.width < 768)
+      view.range *= 1 + 0.7 * (1 - THREE.MathUtils.smoothstep(view.range, 60, 400));
+    const lat = (view.lat * Math.PI) / 180;
+    const lon = (view.lon * Math.PI) / 180;
+    dir(view.lat, view.lon, _up);
+    _north.set(-Math.sin(lat) * Math.sin(lon), Math.cos(lat), -Math.sin(lat) * Math.cos(lon));
+    _target.copy(_up).multiplyScalar(surfaceRadius(patches, view.lat, view.lon));
+    const tilt = (view.tilt * Math.PI) / 180;
+    _cam
+      .copy(_up)
+      .multiplyScalar(Math.cos(tilt))
+      .addScaledVector(_north, -Math.sin(tilt))
+      .multiplyScalar(view.range)
+      .add(_target);
+    cam.position.copy(_cam);
+    _dir.copy(_target).sub(_cam).normalize();
+    cam.up.copy(_north).addScaledVector(_dir, -_north.dot(_dir)).normalize();
+    cam.lookAt(_target);
+
+    const alt = Math.max(0.05, _cam.length() - R);
+    cam.near = Math.max(0.02, Math.min(alt, view.range) * 0.02);
+    cam.far = _cam.length() + R;
+    // keep the subject clear of the story card: right of it on desktop, above it on phones,
+    // centred in the strip left above the card, which grows with photos and tool tags
+    let dy = 0;
+    if (small) {
+      card.current ??= document.querySelector<HTMLElement>("[data-narrator-card]");
+      const top = card.current?.getBoundingClientRect().top ?? size.height * 0.52;
+      dy = size.height / 2 - (HEADER + Math.max(HEADER + 120, top - 12)) / 2;
+    }
+    cam.setViewOffset(
+      size.width,
+      size.height,
+      small ? 0 : -size.width * 0.16,
+      dy,
+      size.width,
+      size.height,
+    );
+    cam.updateProjectionMatrix();
+
+    const map = labels.current;
+    if (!map) return;
+    const range = view.range;
+    const place = (key: string, world: THREE.Vector3 | undefined, show: boolean) => {
+      const el = map.get(key);
+      if (!el) return;
+      if (!world || !show || range > LABELS_MAX_RANGE) {
+        el.style.visibility = "hidden";
+        return;
+      }
+      // hidden behind the horizon
+      if (_p.copy(cam.position).sub(world).dot(world) < 0) {
+        el.style.visibility = "hidden";
+        return;
+      }
+      _p.copy(world).project(cam);
+      if (_p.z > 1 || Math.abs(_p.x) > 1.1 || Math.abs(_p.y) > 1.1) {
+        el.style.visibility = "hidden";
+        return;
+      }
+      const x = (_p.x * 0.5 + 0.5) * size.width;
+      const y = (-_p.y * 0.5 + 0.5) * size.height;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      el.style.visibility = "visible";
+    };
+
+    for (const [key, world] of anchors)
+      place(key, world, key.startsWith("stop:") || range < AREA_MAX_RANGE);
+    place("traveller", head ?? undefined, head !== null);
+    const odo = map.get("odometer");
+    if (odo && leg) {
+      const text = formatKm(leg.km * legT(journey, li, v0));
+      if (odo.textContent !== text) odo.textContent = text;
+    }
+  });
+
+  return null;
+}
