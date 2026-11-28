@@ -1,5 +1,5 @@
 import { slerpInto } from "./greatCircle";
-import { D2R, EARTH_KM, type View, angleBetween, unitVector } from "./units";
+import { D2R, EARTH_KM, type View, unitVector, vectorAngle } from "./units";
 
 /** Sine ease in and out, gentler at both ends than a smoothstep, so each flight lifts off and lands softly. */
 export const easeFlight = (t: number): number =>
@@ -35,7 +35,9 @@ export type FlightPlan = {
  * reader perceives stays constant. Call once per pair of views, not per frame.
  */
 export function planFlight(a: View, b: View): FlightPlan {
-  const ang = angleBetween(a, b);
+  const ua = unitVector(a.lat, a.lon);
+  const ub = unitVector(b.lat, b.lon);
+  const ang = vectorAngle(ua, ub);
   const ground = ang * EARTH_KM;
   const w0 = a.range * WIDTH;
   const w1 = b.range * WIDTH;
@@ -66,8 +68,8 @@ export function planFlight(a: View, b: View): FlightPlan {
     u,
     w,
     at: (s) => ({ u: u(s), w: w(s) }),
-    a: unitVector(a.lat, a.lon),
-    b: unitVector(b.lat, b.lon),
+    a: ua,
+    b: ub,
   };
 }
 

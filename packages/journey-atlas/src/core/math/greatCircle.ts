@@ -1,7 +1,15 @@
-import { EARTH_KM, type LatLon, angleBetween, unitVector } from "./units";
+import { EARTH_KM, type LatLon, unitVector, vectorAngle } from "./units";
 
-/** Below this the two ends are treated as the same place. */
+/** Below this angle (radians) the two ends are treated as the same place. */
 const SAME = 1e-9;
+/**
+ * Below this sine of the angle the ends are treated as antipodal: a x b is too small to give a
+ * direction and the plain slerp would divide rounding noise by a tiny number.
+ */
+const OPPOSITE = 1e-6;
+
+/** True when two ends `ang` radians apart are too close to antipodal for a plain slerp. */
+const antipodal = (ang: number) => ang >= SAME && Math.sin(ang) < OPPOSITE;
 
 const _a = new Float64Array(3);
 const _b = new Float64Array(3);
@@ -29,9 +37,11 @@ function perpInto(a: Float64Array, out: Float64Array): Float64Array {
 }
 
 /**
- * The point a fraction `f` of the way along the great circle from unit vector `a` to `b`, which are
- * `ang` radians apart, written into `out` at `offset`. Falls back to a straight segment when the ends
- * coincide and to a fixed meridian-ward route when they are antipodal, so it never divides by zero.
+ * The unit vector a fraction `f` of the way along the great circle from unit vector `a` to `b`,
+ * which are `ang` radians apart, written into `out` at `offset`. Falls back to a straight segment
+ * when the ends coincide and, when they are (nearly) antipodal, to a fixed route that leaves `a`
+ * towards the north pole (along x at a pole) and is nudged linearly so it still ends exactly on
+ * `b`. Never divides by a vanishing sine, and the result is always renormalised.
  */
 export function slerpInto(
   a: Float64Array,
@@ -44,35 +54,41 @@ export function slerpInto(
   const ax = a[0] ?? 0;
   const ay = a[1] ?? 0;
   const az = a[2] ?? 0;
-  const s = Math.sin(ang);
+  const bx = b[0] ?? 0;
+  const by = b[1] ?? 0;
+  const bz = b[2] ?? 0;
   let x: number;
   let y: number;
   let z: number;
   if (ang < SAME) {
-    x = ax + ((b[0] ?? 0) - ax) * f;
-    y = ay + ((b[1] ?? 0) - ay) * f;
-    z = az + ((b[2] ?? 0) - az) * f;
-    const n = Math.hypot(x, y, z) || 1;
-    x /= n;
-    y /= n;
-    z /= n;
-  } else if (s < SAME) {
+    x = ax + (bx - ax) * f;
+    y = ay + (by - ay) * f;
+    z = az + (bz - az) * f;
+  } else if (antipodal(ang)) {
     perpInto(a, _p);
+    const px = _p[0] ?? 0;
+    const py = _p[1] ?? 0;
+    const pz = _p[2] ?? 0;
     const c = Math.cos(f * ang);
     const t = Math.sin(f * ang);
-    x = c * ax + t * (_p[0] ?? 0);
-    y = c * ay + t * (_p[1] ?? 0);
-    z = c * az + t * (_p[2] ?? 0);
+    const c1 = Math.cos(ang);
+    const t1 = Math.sin(ang);
+    // the fixed route ends at c1*a + t1*p, at most ~1e-6 from b; close that gap linearly
+    x = c * ax + t * px + f * (bx - (c1 * ax + t1 * px));
+    y = c * ay + t * py + f * (by - (c1 * ay + t1 * py));
+    z = c * az + t * pz + f * (bz - (c1 * az + t1 * pz));
   } else {
+    const s = Math.sin(ang);
     const wa = Math.sin((1 - f) * ang) / s;
     const wb = Math.sin(f * ang) / s;
-    x = wa * ax + wb * (b[0] ?? 0);
-    y = wa * ay + wb * (b[1] ?? 0);
-    z = wa * az + wb * (b[2] ?? 0);
+    x = wa * ax + wb * bx;
+    y = wa * ay + wb * by;
+    z = wa * az + wb * bz;
   }
-  out[offset] = x;
-  out[offset + 1] = y;
-  out[offset + 2] = z;
+  const n = Math.hypot(x, y, z) || 1;
+  out[offset] = x / n;
+  out[offset + 1] = y / n;
+  out[offset + 2] = z / n;
   return out;
 }
 
@@ -91,9 +107,9 @@ export function arcPoints(
 ): Float64Array {
   unitVector(a.lat, a.lon, _a);
   unitVector(b.lat, b.lon, _b);
-  const ang = angleBetween(a, b);
+  const ang = vectorAngle(_a, _b);
   // the side axis is a x b; when that vanishes (antipodes) use a x the fallback route's direction
-  const other = ang >= SAME && Math.sin(ang) < SAME ? perpInto(_a, _p) : _b;
+  const other = antipodal(ang) ? perpInto(_a, _p) : _b;
   let sx = (_a[1] ?? 0) * (other[2] ?? 0) - (_a[2] ?? 0) * (other[1] ?? 0);
   let sy = (_a[2] ?? 0) * (other[0] ?? 0) - (_a[0] ?? 0) * (other[2] ?? 0);
   let sz = (_a[0] ?? 0) * (other[1] ?? 0) - (_a[1] ?? 0) * (other[0] ?? 0);

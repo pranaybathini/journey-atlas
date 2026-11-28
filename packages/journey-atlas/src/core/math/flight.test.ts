@@ -159,6 +159,24 @@ describe("edge cases", () => {
     }
   });
 
+  it("exact and near antipodes that haversine misses give finite, in-range samples", () => {
+    const a = v(10, 20, 3000, 20);
+    for (const b of [v(-10, -160, 3000, 40), v(-10, -159.999, 3000, 40)]) {
+      const plan = planFlight(a, b);
+      expect(plan.ang).toBeCloseTo(Math.PI, 4);
+      expect(Number.isFinite(plan.S)).toBe(true);
+      for (let i = 0; i <= 50; i++) {
+        const s = sampleFlight(plan, a, b, i / 50);
+        expect([s.lat, s.lon, s.range, s.tilt].every(Number.isFinite)).toBe(true);
+        expect(Math.abs(s.lat)).toBeLessThanOrEqual(90);
+        expect(Math.abs(s.lon)).toBeLessThanOrEqual(180);
+      }
+      const end = sampleFlight(plan, a, b, 1);
+      expect(end.lat).toBeCloseTo(b.lat, 6);
+      expect(end.lon).toBeCloseTo(b.lon, 6);
+    }
+  });
+
   it("writes into out without allocating a new view", () => {
     const a = v(38.72, -9.14, 900, 40);
     const b = v(31.63, -8.0, 600, 55);

@@ -40,6 +40,20 @@ describe("arcPoints", () => {
     expect(pts.every(Number.isFinite)).toBe(true);
   });
 
+  it("keeps every sample on the sphere for exact and near antipodes with no bend", () => {
+    const base = 3;
+    for (const b of [
+      { lat: -10, lon: -160 },
+      { lat: -10, lon: -159.999 },
+    ]) {
+      const pts = arcPoints({ lat: 10, lon: 20 }, b, 0, base, 64);
+      for (let i = 0; i <= 64; i++) {
+        const r = Math.hypot(...at(pts, i));
+        expect(Math.abs(r / (6371 + base) - 1)).toBeLessThan(1e-6);
+      }
+    }
+  });
+
   it("crosses the date line the short way", () => {
     const pts = arcPoints({ lat: -10, lon: 170 }, { lat: -10, lon: -170 }, 0, 0, 40);
     for (let i = 0; i <= 40; i++) {

@@ -32,12 +32,25 @@ export function latLon(v: ArrayLike<number>): LatLon {
   return { lat: Math.atan2(y, Math.hypot(x, z)) / D2R, lon: Math.atan2(x, z) / D2R };
 }
 
-/** Angle between two places at the centre of the Earth, in radians (haversine). */
+/**
+ * Angle between two unit vectors in radians, as atan2(|a x b|, a . b): accurate across the whole
+ * range, including near 0 and near pi where acos and haversine lose about half their digits.
+ */
+export function vectorAngle(a: ArrayLike<number>, b: ArrayLike<number>): number {
+  const ax = a[0] ?? 0;
+  const ay = a[1] ?? 0;
+  const az = a[2] ?? 0;
+  const bx = b[0] ?? 0;
+  const by = b[1] ?? 0;
+  const bz = b[2] ?? 0;
+  const cross = Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx);
+  return Math.atan2(cross, ax * bx + ay * by + az * bz);
+}
+
+const _u = new Float64Array(3);
+const _v = new Float64Array(3);
+
+/** Angle between two places at the centre of the Earth, in radians. */
 export function angleBetween(a: LatLon, b: LatLon): number {
-  const dLat = (b.lat - a.lat) * D2R;
-  const dLon = (b.lon - a.lon) * D2R;
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(a.lat * D2R) * Math.cos(b.lat * D2R) * Math.sin(dLon / 2) ** 2;
-  return 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+  return vectorAngle(unitVector(a.lat, a.lon, _u), unitVector(b.lat, b.lon, _v));
 }
