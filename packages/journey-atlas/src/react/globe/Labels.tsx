@@ -1,7 +1,7 @@
 import { MapPin } from "lucide-react";
-import { BUILT_IN_MODES, type ModeDef } from "../../core";
 import { cn } from "../cn";
 import { resolveIcon } from "../icons";
+import { modeOf } from "../modeDef";
 import { useJourney } from "../useJourney";
 
 export type Bind = (key: string) => (el: HTMLElement | null) => void;
@@ -15,14 +15,10 @@ const FALLBACK_EMOJI = "📍";
  */
 export function Labels({ bind, leg }: { bind: Bind; leg: number }) {
   const journey = useJourney();
-  const { stops, areas, modes } = journey.content;
+  const { stops, areas } = journey.content;
   const mode = journey.legs[leg]?.mode;
-  const defs: Readonly<Record<string, ModeDef | undefined>> = BUILT_IN_MODES;
-  const own = mode !== undefined && modes && Object.hasOwn(modes, mode) ? modes[mode] : undefined;
   const emoji =
-    own?.emoji ??
-    (mode !== undefined && Object.hasOwn(defs, mode) ? defs[mode]?.emoji : undefined) ??
-    FALLBACK_EMOJI;
+    (mode === undefined ? undefined : modeOf(journey.content, mode)?.emoji) ?? FALLBACK_EMOJI;
 
   return (
     <>

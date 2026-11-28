@@ -1,0 +1,18 @@
+{
+  "id": "blip",
+  "displayName": "Blip",
+  "description": "An original sample pet that ships with sprite-buddy.",
+  "spriteVersionNumber": 2,
+  "spritesheetPath": "spritesheet.webp",
+  "frameCounts": [
+    6,
+    8,
+    8,
+    4,
+    5,
+    8,
+    6,
+    6,
+    6
+  ]
+}

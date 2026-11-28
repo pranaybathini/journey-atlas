@@ -34,6 +34,8 @@ const PhotoSchema = z.object({
   url: httpUrl,
   credit: z.string().optional(),
   license: z.string().optional(),
+  /** An equirectangular 360 degree photo: the viewer shows it as a sphere to look around. */
+  pano: z.boolean().optional(),
   lat: lat.optional(),
   lon: lon.optional(),
 });

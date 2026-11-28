@@ -36,6 +36,17 @@ describe("parseContent", () => {
     expect(Object.keys(c.stops)).toHaveLength(5);
   });
 
+  it("accepts a photo flagged as a 360 degree panorama and rejects a non-boolean flag", () => {
+    const doc = sample();
+    doc.stops.marrakesh.photos[0].pano = true;
+    expect(parseContent(doc).stops.marrakesh?.photos?.[0]?.pano).toBe(true);
+    expect(
+      firstIssue((d) => {
+        d.stops.marrakesh.photos[0].pano = "yes";
+      }).path,
+    ).toBe("stops.marrakesh.photos.0.pano");
+  });
+
   it("rejects lat 91", () => {
     expect(
       firstIssue((d) => {
