@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "title": "Mara's Journey",
+    "subtitle": "A fictional traveller",
+    "links": [{ "label": "Notes", "url": "https://example.com/mara" }]
+  },
+  "stops": {
+    "lisbon": {
+      "label": "Lisbon",
+      "lat": 38.72,
+      "lon": -9.14,
+      "icon": "house",
+      "labelSide": "left"
+    },
+    "marrakesh": {
+      "label": "Marrakesh",
+      "short": "Marrakesh",
+      "lat": 31.63,
+      "lon": -7.99,
+      "photos": [{ "url": "/photos/souk.jpg", "credit": "Mara" }]
+    },
+    "nairobi": { "label": "Nairobi", "lat": -1.29, "lon": 36.82, "icon": "mountain" },
+    "mumbai": { "label": "Mumbai", "lat": 19.08, "lon": 72.88, "labelSide": "right" },
+    "auckland": { "label": "Auckland", "lat": -36.85, "lon": 174.76, "icon": "laptop" }
+  },
+  "chapters": [
+    {
+      "mode": "intro",
+      "when": "Always",
+      "title": "Hello, I am Mara",
+      "where": "Earth",
+      "lines": ["Come along for the ride."],
+      "poses": ["wave"],
+      "view": "world"
+    },
+    {
+      "stop": "lisbon",
+      "mode": "home",
+      "when": "2001",
+      "title": "Growing up",
+      "where": "Lisbon",
+      "lines": ["Tiled streets and trams."],
+      "view": { "stop": "lisbon", "range": 900000, "tilt": 40 }
+    },
+    {
+      "stop": "marrakesh",
+      "mode": "flight",
+      "when": "2008",
+      "title": "First big trip",
+      "where": "Marrakesh",
+      "lines": ["Spice, noise, mint tea."],
+      "tools": ["notebook"],
+      "distance": "2,000 km",
+      "view": {
+        "stop": "marrakesh",
+        "range": 500000,
+        "tilt": 55,
+        "offset": { "toward": "lisbon", "fraction": 0.2 }
+      }
+    },
+    {
+      "stop": "nairobi",
+      "mode": "train",
+      "when": "2012",
+      "title": "Field season",
+      "where": "Nairobi",
+      "lines": ["Counting birds at dawn."],
+      "view": { "lat": -1.3, "lon": 36.8, "range": 400000, "tilt": 45 }
+    },
+    {
+      "stop": "mumbai",
+      "mode": "bus",
+      "when": "2017",
+      "title": "Monsoon city",
+      "where": "Mumbai",
+      "lines": ["Rain on every window."],
+      "view": { "stop": "mumbai", "range": 300000, "tilt": 50 }
+    },
+    {
+      "stop": "auckland",
+      "mode": "remote",
+      "when": "Now",
+      "title": "Working from the harbour",
+      "where": "Auckland",
+      "lines": ["Laptop, flat white, sea air."],
+      "view": { "stop": "auckland", "range": 600000, "tilt": 35 }
+    }
+  ],
+  "legs": [
+    { "from": "lisbon", "to": "marrakesh", "mode": "flight", "chapters": [1, 2], "km": 600 },
+    { "from": "marrakesh", "to": "nairobi", "mode": "train", "via": [[20, 10]] }
+  ],
+  "areas": [{ "id": "east-africa", "label": "East Africa", "lat": 0, "lon": 37 }],
+  "modes": { "ferry": { "label": "Ferry", "emoji": "⛴️", "icon": "map" } }
+}
