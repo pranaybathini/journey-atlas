@@ -25,7 +25,10 @@ export const WORLD_RANGE = 21000;
 export const WORLD_LAT = 14;
 /** The `'world'` view looks this many degrees west of the first stop, so it swings in from the east. */
 export const WORLD_LON_OFFSET = -60;
-/** Arc lift (fraction of the leg's length) for legs that omit `arc` and are at least `ARC_MIN_KM` long. */
+/**
+ * Arc lift (fraction of the leg's length) for non-`via` legs that omit `arc` and are at least
+ * `ARC_MIN_KM` long. `via` legs default to 0: a rail or road polyline follows the ground.
+ */
 export const DEFAULT_ARC = 0.08;
 /** Legs shorter than this (chord, km) default to `arc: 0`: a lift would look silly on a short walk. */
 export const ARC_MIN_KM = 100;
@@ -144,6 +147,12 @@ function defaultLegs(chapters: readonly Chapter[]): Leg[] {
   return legs;
 }
 
+/** The arc of a leg that omits one: flat for `via` polylines and short hops, else `DEFAULT_ARC`. */
+function defaultArc(leg: Leg, chordKm: number): number {
+  if (leg.via !== undefined || chordKm < ARC_MIN_KM) return 0;
+  return DEFAULT_ARC;
+}
+
 function compileLeg(content: JourneyContent, leg: Leg, index: number): CompiledLeg {
   const f = stopOf(content, leg.from);
   const t = stopOf(content, leg.to);
@@ -158,7 +167,7 @@ function compileLeg(content: JourneyContent, leg: Leg, index: number): CompiledL
     index,
     range,
     km: leg.km ?? (leg.via ? polylineKm(fromPos, leg.via, toPos) : chord),
-    arc: leg.arc ?? (chord < ARC_MIN_KM ? 0 : DEFAULT_ARC),
+    arc: leg.arc ?? defaultArc(leg, chord),
     bend: leg.bend ?? 0,
     fromPos,
     toPos,

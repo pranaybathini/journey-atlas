@@ -142,6 +142,22 @@ describe("compileJourney: km, arc and bend", () => {
       haversine(via[0] as [number, number], via[1] as [number, number]) +
       haversine(via[1] as [number, number], [-20, 80]);
     expect(Math.abs((j.legs[0]?.km ?? 0) - want) / want).toBeLessThan(0.005);
+    // a via polyline follows the ground: no lift by default, however long the leg
+    expect(j.legs[0]?.arc).toBe(0);
+  });
+
+  it("an explicit arc on a via leg wins; a non-via leg of 100 km or more gets DEFAULT_ARC", () => {
+    const j = compileJourney(
+      doc(
+        [chapter("aa", "home", at("aa")), chapter("dd", "train", at("dd"))],
+        [
+          { from: "aa", to: "dd", mode: "train", via: [[0, 30]], arc: 0.05 },
+          { from: "aa", to: "dd", mode: "flight", chapters: [0, 1] },
+        ],
+      ),
+    );
+    expect(j.legs[0]?.arc).toBe(0.05);
+    expect(j.legs[1]?.arc).toBe(DEFAULT_ARC);
   });
 
   it("explicit km wins", () => {
