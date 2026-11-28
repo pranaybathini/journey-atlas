@@ -8,7 +8,7 @@ export default defineConfig({
         test: {
           name: "core",
           environment: "node",
-          include: ["packages/*/src/core/**/*.test.ts"],
+          include: ["packages/*/src/core/**/*.test.ts", "packages/*/test/**/*.test.ts"],
           passWithNoTests: true,
         },
       },
