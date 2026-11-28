@@ -163,6 +163,90 @@ describe("parseContent", () => {
   });
 });
 
+describe("leg chapter ranges", () => {
+  it.each([[[0.75, 1]], [[3, 3.45]]])("accepts fractional range %j", (range) => {
+    const doc = sample();
+    doc.legs[0].chapters = range;
+    expect(() => parseContent(doc)).not.toThrow();
+  });
+  it.each([[[2, 2]], [[3, 1]]])("rejects range %j", (range) => {
+    expect(
+      firstIssue((d) => {
+        d.legs[0].chapters = range;
+      }).path,
+    ).toBe("legs.0.chapters");
+  });
+});
+
+describe("view errors", () => {
+  it("points at view.lat", () => {
+    expect(
+      firstIssue((d) => {
+        d.chapters[3].view.lat = 95;
+      }).path,
+    ).toBe("chapters.3.view.lat");
+  });
+  it("points at view.tilt", () => {
+    expect(
+      firstIssue((d) => {
+        d.chapters[1].view.tilt = 120;
+      }).path,
+    ).toBe("chapters.1.view.tilt");
+  });
+  it("points at unknown view.stop", () => {
+    expect(
+      firstIssue((d) => {
+        d.chapters[1].view.stop = "atlantis";
+      }).path,
+    ).toBe("chapters.1.view.stop");
+  });
+  it("rejects a view with both stop and lat", () => {
+    expect(
+      firstIssue((d) => {
+        d.chapters[1].view.lat = 10;
+        d.chapters[1].view.lon = 10;
+      }).path,
+    ).toMatch(/^chapters\.1\.view/);
+  });
+});
+
+describe("mode collisions", () => {
+  it("rejects a custom mode named like a built-in", () => {
+    const issue = firstIssue((d) => {
+      d.modes.walk = { label: "Stroll", emoji: "x" };
+    });
+    expect(issue.path).toBe("modes.walk");
+    expect(issue.message).toContain("collides with a built-in mode");
+  });
+});
+
+describe("root and URL edge cases", () => {
+  it.each([[null], [[]], ["x"]])("throws JourneyContentError for %j", (input) => {
+    try {
+      parseContent(input);
+      throw new Error("expected throw");
+    } catch (e) {
+      expect(e).toBeInstanceOf(JourneyContentError);
+      expect((e as JourneyContentError).issues.length).toBeGreaterThan(0);
+    }
+  });
+  it.each([["//evil.com"], ["JAVASCRIPT:alert(1)"], [" javascript:alert(1)"]])(
+    "rejects url %j",
+    (url) => {
+      expect(
+        firstIssue((d) => {
+          d.stops.marrakesh.photos[0].url = url;
+        }).path,
+      ).toBe("stops.marrakesh.photos.0.url");
+    },
+  );
+  it.each([["/assets/a.webp"], ["https://example.com/a.jpg"]])("accepts url %j", (url) => {
+    const doc = sample();
+    doc.stops.marrakesh.photos[0].url = url;
+    expect(() => parseContent(doc)).not.toThrow();
+  });
+});
+
 describe("modes and icons", () => {
   it("covers nine built-in modes with bundled icons", () => {
     expect(Object.keys(BUILT_IN_MODES)).toHaveLength(9);

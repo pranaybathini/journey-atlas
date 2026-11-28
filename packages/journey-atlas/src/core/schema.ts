@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { JourneyContentError, pathToString } from "./errors";
+import { type ContentIssue, JourneyContentError, pathToString } from "./errors";
 import { BUILT_IN_MODES, ICON_NAMES } from "./modes";
 
 export const SCHEMA_VERSION = 1;
@@ -50,8 +50,8 @@ const StopSchema = z.object({
 
 const ViewSpecSchema = z.union([
   z.literal("world"),
-  z.object({ lat, lon, range: z.number().positive(), tilt: z.number().min(0).max(90) }),
-  z.object({
+  z.strictObject({ lat, lon, range: z.number().positive(), tilt: z.number().min(0).max(90) }),
+  z.strictObject({
     stop: z.string(),
     range: z.number().positive(),
     tilt: z.number().min(0).max(90),
@@ -76,7 +76,7 @@ const LegSchema = z.object({
   from: z.string(),
   to: z.string(),
   mode: z.string(),
-  chapters: z.tuple([z.number().int().min(0), z.number().int().min(0)]).optional(),
+  chapters: z.tuple([z.number().min(0), z.number().min(0)]).optional(),
   via: z.array(z.tuple([lat, lon])).optional(),
   arc: z.number().optional(),
   bend: z.number().optional(),
@@ -114,6 +114,11 @@ export const JourneyContentSchema = BaseSchema.superRefine((doc, ctx) => {
   const modeOk = (id: string) =>
     Object.hasOwn(BUILT_IN_MODES, id) || (doc.modes !== undefined && Object.hasOwn(doc.modes, id));
   const n = doc.chapters.length;
+
+  for (const id of Object.keys(doc.modes ?? {})) {
+    if (Object.hasOwn(BUILT_IN_MODES, id))
+      bad(["modes", id], `Mode "${id}" collides with a built-in mode`);
+  }
 
   doc.chapters.forEach((c, i) => {
     if (c.stop !== undefined && !hasStop(c.stop))
@@ -163,12 +168,24 @@ export type Leg = z.infer<typeof LegSchema>;
 export type Area = z.infer<typeof AreaSchema>;
 export type Profile = z.infer<typeof ProfileSchema>;
 
+type RawIssue = z.core.$ZodIssue;
+
+/** Replace each invalid_union issue by the issues of its closest-matching branch, keeping field paths. */
+function flatten(issues: readonly RawIssue[], prefix: PropertyKey[]): ContentIssue[] {
+  return issues.flatMap((i) => {
+    const path = [...prefix, ...i.path];
+    if (i.code === "invalid_union" && i.errors.length > 0) {
+      const best = i.errors.reduce((a, b) => (b.length < a.length ? b : a));
+      return flatten(best, path);
+    }
+    return [{ path: pathToString(path), message: i.message }];
+  });
+}
+
 export function parseContent(input: unknown): JourneyContent {
   const r = JourneyContentSchema.safeParse(input);
   if (r.success) return r.data;
-  throw new JourneyContentError(
-    r.error.issues.map((i) => ({ path: pathToString(i.path), message: i.message })),
-  );
+  throw new JourneyContentError(flatten(r.error.issues, []));
 }
 
 export function toJsonSchema(): object {
