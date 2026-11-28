@@ -5,6 +5,7 @@ import {
   JourneyContentError,
   WORLD_RANGE,
   compileJourney,
+  isJourney,
   normalizeLon,
   viewAt,
 } from "./index";
@@ -291,5 +292,17 @@ describe("compileJourney: scale", () => {
     expect(Number.isFinite(acc)).toBe(true);
     expect(compileMs).toBeLessThan(200);
     expect(viewMs).toBeLessThan(50);
+  });
+});
+
+describe("isJourney", () => {
+  it("recognises compiled journeys only", () => {
+    const j = compileJourney(sample());
+    expect(isJourney(j)).toBe(true);
+    expect(isJourney({ ...j })).toBe(false);
+    expect(isJourney(sample())).toBe(false);
+    expect(isJourney(null)).toBe(false);
+    expect(isJourney(undefined)).toBe(false);
+    expect(isJourney("x")).toBe(false);
   });
 });

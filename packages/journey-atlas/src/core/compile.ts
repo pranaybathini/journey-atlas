@@ -212,6 +212,13 @@ function buildTables(
   return { legThreshold, legMaxIndex, legSeg, legU0, legSpan };
 }
 
+const compiled = new WeakSet<object>();
+
+/** True only for objects returned by `compileJourney` (not for copies or raw content). */
+export function isJourney(x: unknown): x is Journey {
+  return typeof x === "object" && x !== null && compiled.has(x);
+}
+
 /** Validate content (via `parseContent`) and precompute everything the timeline needs. */
 export function compileJourney(input: unknown): Journey {
   const content = parseContent(input);
@@ -241,7 +248,7 @@ export function compileJourney(input: unknown): Journey {
     compileLeg(content, l, i),
   );
 
-  return {
+  const journey: Journey = {
     content,
     chapters,
     views,
@@ -250,4 +257,6 @@ export function compileJourney(input: unknown): Journey {
     count: views.length,
     tables: buildTables(legs, views, plans),
   };
+  compiled.add(journey);
+  return journey;
 }

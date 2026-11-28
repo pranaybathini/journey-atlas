@@ -7,9 +7,18 @@
   "sideEffects": false,
   "files": ["dist", "schema", "assets"],
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-    "./react": { "types": "./dist/react.d.ts", "import": "./dist/react.js" },
-    "./sprite-buddy": { "types": "./dist/sprite-buddy.d.ts", "import": "./dist/sprite-buddy.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./sprite-buddy": {
+      "types": "./dist/sprite-buddy.d.ts",
+      "import": "./dist/sprite-buddy.js"
+    }
   },
   "scripts": {
     "build": "tsup",
@@ -31,17 +40,33 @@
     "three": "^0.170.0"
   },
   "peerDependenciesMeta": {
-    "@react-three/drei": { "optional": true },
-    "@react-three/fiber": { "optional": true },
-    "framer-motion": { "optional": true },
-    "react": { "optional": true },
-    "react-dom": { "optional": true },
-    "sprite-buddy": { "optional": true },
-    "three": { "optional": true }
+    "@react-three/drei": {
+      "optional": true
+    },
+    "@react-three/fiber": {
+      "optional": true
+    },
+    "framer-motion": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "sprite-buddy": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.170.0",
