@@ -94,4 +94,68 @@ describe("buildLegPaths", () => {
     expect(total).toBeGreaterThan(km * 0.95);
     expect(total).toBeLessThan(km * 1.1);
   });
+
+  describe("a recorded route (dense via)", () => {
+    const build = (ground: (lat: number, lon: number) => number) => {
+      const content = structuredClone(sampleJson) as typeof sampleJson & {
+        legs: { via?: unknown; km?: number }[];
+      };
+      const { fromPos, toPos } = compileJourney(structuredClone(sampleJson)).legs[0] ?? {};
+      const leg = content.legs[0];
+      if (!leg || !fromPos || !toPos) throw new Error("fixture changed");
+      // biome-ignore lint/performance/noDelete: measured from the route, not a fixed length
+      delete leg.km;
+      // a zig-zag with sharp corners, 0.01 degrees (about 1 km) between points
+      const via = Array.from({ length: 150 }, (_, i): [number, number] => {
+        const s = (i + 1) / 151;
+        return [
+          fromPos.lat + (toPos.lat - fromPos.lat) * s + (i % 2 === 0 ? 0.004 : -0.004),
+          fromPos.lon + (toPos.lon - fromPos.lon) * s,
+        ];
+      });
+      leg.via = via;
+      const [path] = buildLegPaths(compileJourney(content), ground);
+      if (!path) throw new Error("no path");
+      return { path, via };
+    };
+    const radiusAt = (pts: Float64Array, i: number) =>
+      Math.hypot(pts[3 * i] ?? 0, pts[3 * i + 1] ?? 0, pts[3 * i + 2] ?? 0);
+
+    it("passes through every recorded point instead of cutting its corners", () => {
+      const { path, via } = build(flat);
+      for (const [lat, lon] of via) {
+        const u = [
+          Math.cos((lat * Math.PI) / 180) * Math.sin((lon * Math.PI) / 180),
+          Math.sin((lat * Math.PI) / 180),
+          Math.cos((lat * Math.PI) / 180) * Math.cos((lon * Math.PI) / 180),
+        ];
+        let best = Number.POSITIVE_INFINITY;
+        for (let i = 0; i < path.pts.length / 3; i++) {
+          const r = radiusAt(path.pts, i);
+          const d = Math.hypot(
+            (path.pts[3 * i] ?? 0) - (u[0] ?? 0) * r,
+            (path.pts[3 * i + 1] ?? 0) - (u[1] ?? 0) * r,
+            (path.pts[3 * i + 2] ?? 0) - (u[2] ?? 0) * r,
+          );
+          best = Math.min(best, d);
+        }
+        expect(best).toBeLessThan(0.05); // within 50 m
+      }
+    });
+
+    it("stays above the terrain everywhere, and no more than a few hundred metres over it", () => {
+      const hills = (lat: number, lon: number) =>
+        EARTH_KM + 1.5 + Math.sin(lat * 40) * Math.cos(lon * 40);
+      const { path } = build(hills);
+      const n = path.pts.length / 3;
+      for (let i = 0; i < n; i++) {
+        const r = radiusAt(path.pts, i);
+        const lat = (Math.asin((path.pts[3 * i + 1] ?? 0) / r) * 180) / Math.PI;
+        const lon = (Math.atan2(path.pts[3 * i] ?? 0, path.pts[3 * i + 2] ?? 0) * 180) / Math.PI;
+        const clearance = r - hills(lat, lon);
+        expect(clearance).toBeGreaterThan(0);
+        expect(clearance).toBeLessThan(0.4);
+      }
+    });
+  });
 });

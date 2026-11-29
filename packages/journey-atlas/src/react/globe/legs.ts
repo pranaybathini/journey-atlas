@@ -19,6 +19,11 @@ const GROUND = 0.014;
 const RAIL_TOP = 0.35;
 /** Degrees over which the rise tapers in at each end. */
 const TAPER = 0.25;
+/**
+ * Stations further apart than this (degrees, on average) are hand-placed and get their corners
+ * rounded. Closer ones come from a recorded route and are drawn exactly as given.
+ */
+const SMOOTH_ABOVE = 0.1;
 /** Rail steps are cut to about this many degrees so the line hugs the curve of the Earth. */
 const STEP = 0.03;
 const LIFT_OVER_STOP = 0.3;
@@ -52,6 +57,16 @@ function chaikin(pts: LonLat[], rounds: number): LonLat[] {
   return out;
 }
 
+function averageStep(pts: LonLat[]): number {
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1] ?? [0, 0];
+    const [x1, y1] = pts[i] ?? [0, 0];
+    total += Math.hypot(x1 - x0, y1 - y0);
+  }
+  return total / Math.max(1, pts.length - 1);
+}
+
 /** Height above ground along a line: on the ground at both ends (the close-ups), raised in between. */
 function taperedLift(coords: LonLat[], top: number): number[] {
   const along = [0];
@@ -82,7 +97,7 @@ function railPoints(
     ...via.map(([lat, lon]): LonLat => [lon, lat]),
     [to.lon, to.lat],
   ];
-  const smooth = chaikin(stations, 4);
+  const smooth = averageStep(stations) > SMOOTH_ABOVE ? chaikin(stations, 4) : stations;
   const dense: LonLat[] = [];
   for (let i = 0; i < smooth.length - 1; i++) {
     const [x0, y0] = smooth[i] ?? [0, 0];
