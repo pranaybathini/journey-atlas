@@ -19,6 +19,8 @@ export function JourneyGlobe({ c, compact, assets, onReady }: JourneyGlobeProps)
   const journey = useJourney();
   const labels = useRef(new Map<string, HTMLElement>());
   const top = compact ? 1.5 : 1.75;
+  // One way only: after a slow patch drop to 1x and stay there. Going back up when frames recover
+  // makes a borderline phone flip between two resolutions, and every flip is a visible stutter.
   const [dpr, setDpr] = useState<[number, number]>([1, top]);
   const [ready, setReady] = useState(false);
   const [leg, setLeg] = useState(-1);
@@ -48,7 +50,7 @@ export function JourneyGlobe({ c, compact, assets, onReady }: JourneyGlobeProps)
         gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
         className="!absolute inset-0"
       >
-        <PerformanceMonitor onDecline={() => setDpr([1, 1])} onIncline={() => setDpr([1, top])} />
+        <PerformanceMonitor onDecline={() => setDpr([1, 1])} />
         <JourneyContext.Provider value={journey}>
           <Suspense fallback={null}>
             <GlobeScene c={c} labels={labels} assets={assets} onReady={onFirst} />

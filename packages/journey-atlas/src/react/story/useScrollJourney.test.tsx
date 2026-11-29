@@ -129,3 +129,57 @@ describe("useScrollJourney", () => {
     expect(window.scrollY).toBeLessThan(SECTION);
   });
 });
+
+describe("camera follow", () => {
+  const FRAME = 16; // the interval fake timers use for animation frames
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Runs frames until `seconds` pass, returning the camera position after each. */
+  function fly(seconds: number): number[] {
+    const trace: number[] = [];
+    for (let t = 0; t < seconds * 1000; t += FRAME) {
+      act(() => {
+        vi.advanceTimersByTime(FRAME);
+      });
+      trace.push(latest?.c.get() ?? Number.NaN);
+    }
+    return trace;
+  }
+
+  it("takes time to fly across all chapters after a hard flick, never faster than the leg limit", () => {
+    mount(false);
+    scrollToY(SECTION * 5); // the whole story in one flick
+    const trace = fly(40);
+    const speeds = trace.map((v, i) => Math.abs(v - (trace[i - 1] ?? 0)) * (1000 / FRAME));
+    // the fastest any leg may fly is 1.15 / 1.2 s = 0.96 chapters a second (the shortest glide)
+    expect(Math.max(...speeds)).toBeLessThan(0.96 * 1.05);
+    const arrived = trace.findIndex((v) => Math.abs(v - 5) < 1e-3);
+    expect(arrived).toBeGreaterThan(-1);
+    expect((arrived * FRAME) / 1000).toBeGreaterThan(5 / 0.96 - 0.5); // not a blink: seconds, not milliseconds
+  });
+
+  it("never overshoots the chapter it is flying to", () => {
+    mount(false);
+    scrollToY(SECTION * 3);
+    for (const v of fly(20)) expect(v).toBeLessThanOrEqual(3 + 1e-9);
+  });
+
+  it("starts where the page is, without flying in from the start", () => {
+    Object.defineProperty(window, "scrollY", { value: SECTION * 2, configurable: true });
+    mount(false);
+    expect(latest?.c.get()).toBeCloseTo(2, 3);
+  });
+
+  it("comes to rest and stops scheduling frames", () => {
+    mount(false);
+    scrollToY(SECTION);
+    fly(10);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

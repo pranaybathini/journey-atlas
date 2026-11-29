@@ -1,14 +1,9 @@
-import {
-  type MotionValue,
-  animate,
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-  useSpring,
-} from "framer-motion";
+import { type MotionValue, animate, useMotionValue, useReducedMotion } from "framer-motion";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { type Follow, smoothDamp } from "../../core";
 import { useJourney } from "../useJourney";
 import { chapterPosition } from "./position";
+import { legSeconds } from "./timing";
 
 export type ScrollJourney = {
   /** Camera position in chapters: eased, or whole numbers under reduced motion. */
@@ -22,6 +17,18 @@ export type ScrollJourney = {
 
 type Playback = { stop(): void };
 
+/** How long the camera takes to close a gap to the scroll position (seconds). */
+const FOLLOW_TIME = 0.35;
+/**
+ * The camera never flies a leg faster than its natural time (`glideSeconds`) divided by this, so a
+ * hard flick through several chapters flies them one after another instead of in a blink.
+ */
+const SPEED_MARGIN = 1.15;
+/** A frame this long (tab was hidden) is treated as this long, so the camera does not lurch. */
+const MAX_STEP_S = 0.05;
+/** Position and speed below which the camera is at rest (chapters). */
+const REST = 1e-5;
+
 /** Scroll gaps this small (px) are our own glide's rounding, not someone else moving the page. */
 const SLACK = 2;
 
@@ -33,21 +40,14 @@ export function useScrollJourney(
   listRef: RefObject<HTMLElement | null>,
   options: { reduce?: boolean } = {},
 ): ScrollJourney {
-  const count = useJourney().count;
+  const journey = useJourney();
+  const count = journey.count;
   const system = useReducedMotion() ?? false;
   const reduce = options.reduce ?? system;
   const reduceRef = useRef(reduce);
   reduceRef.current = reduce;
 
   const raw = useMotionValue(0);
-  // a tiny restDelta: at village scale 1% of a 1,000 km leg is a visible gap
-  const sprung = useSpring(raw, {
-    stiffness: 90,
-    damping: 26,
-    mass: 0.6,
-    restDelta: 0.00001,
-    restSpeed: 0.00001,
-  });
   const c = useMotionValue(0);
   const [index, setIndex] = useState(0);
   const tops = useRef<number[]>([]);
@@ -63,14 +63,10 @@ export function useScrollJourney(
     if (reduceRef.current) c.set(nearest);
   }, [count, raw, c]);
 
-  // Reduced motion: no flights, the camera cuts from chapter to chapter.
-  useMotionValueEvent(sprung, "change", (v) => {
-    if (!reduceRef.current) c.set(v);
-  });
+  // Reduced motion: no flights, the camera cuts from chapter to chapter (`sync` sets `c`).
   useEffect(() => {
     sync();
-    if (!reduce) c.set(sprung.get());
-  }, [reduce, sync, c, sprung]);
+  }, [sync]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -93,6 +89,48 @@ export function useScrollJourney(
       window.removeEventListener("scroll", sync);
     };
   }, [listRef, sync]);
+
+  // The camera follows the scroll position smoothly, at a speed limited per leg. Runs only while
+  // it is moving; any change of scroll position wakes it.
+  useEffect(() => {
+    if (reduce) return;
+    const state: Follow = { value: raw.get(), velocity: 0 };
+    c.set(state.value);
+    let frame = 0;
+    let last = 0;
+    const step = (now: number) => {
+      const target = raw.get();
+      const dt = Math.min(MAX_STEP_S, (now - last) / 1000);
+      last = now;
+      const rising = target >= state.value;
+      const leg = Math.max(
+        0,
+        Math.min(count - 2, rising ? Math.floor(state.value) : Math.ceil(state.value) - 1),
+      );
+      const speed = SPEED_MARGIN / legSeconds(journey, leg);
+      smoothDamp(state, target, FOLLOW_TIME, speed, dt);
+      if (Math.abs(target - state.value) < REST && Math.abs(state.velocity) < REST) {
+        state.value = target;
+        state.velocity = 0;
+        c.set(target);
+        frame = 0;
+        return;
+      }
+      c.set(state.value);
+      frame = requestAnimationFrame(step);
+    };
+    const wake = () => {
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(step);
+    };
+    const off = raw.on("change", wake);
+    wake();
+    return () => {
+      off();
+      cancelAnimationFrame(frame);
+    };
+  }, [reduce, raw, c, count, journey]);
 
   // the reader taking over the scroll cancels any glide in progress
   useEffect(() => {

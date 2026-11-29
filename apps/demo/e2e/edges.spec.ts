@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import edge from "../content/edge.json";
-import { card, watchErrors } from "./helpers";
+import { card, settle, watchErrors } from "./helpers";
 
 for (const renderer of ["3d", "flat"] as const) {
   test(`16. edge of the Earth (${renderer}): poles, date line and equator render every chapter without errors`, async ({
@@ -12,7 +12,7 @@ for (const renderer of ["3d", "flat"] as const) {
     for (let i = 1; i < edge.chapters.length; i++) {
       await page.evaluate((n) => window.scrollTo(0, n * window.innerHeight), i);
       await expect(card(page)).toContainText(edge.chapters[i]?.title ?? "", { timeout: 15_000 });
-      await page.waitForTimeout(renderer === "3d" ? 2500 : 900);
+      await settle(page);
       await page.screenshot({ path: info.outputPath(`edge-${renderer}-${i}.png`) });
       if (renderer === "flat") {
         const stop = edge.chapters[i]?.stop ?? "";

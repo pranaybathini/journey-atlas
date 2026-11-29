@@ -27,3 +27,31 @@ export async function waitTyped(page: Page, i: number) {
   const lines = content.chapters[i]?.lines ?? [];
   await expect(card(page)).toContainText(lines[lines.length - 1] ?? "", { timeout: 20_000 });
 }
+
+/**
+ * Waits until the camera has stopped flying: every pin on the page has held its place for half a
+ * second. The camera moves at a speed limited by the length of each leg, so a hard scroll takes
+ * seconds to arrive and fixed waits are the wrong tool.
+ */
+export async function settle(page: Page, timeoutMs = 30_000) {
+  await page.waitForFunction(
+    () => {
+      const w = window as unknown as { __pins?: string; __since?: number };
+      const now = performance.now();
+      const key = Array.from(document.querySelectorAll("[data-stop]"))
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return `${Math.round(r.x)},${Math.round(r.y)}`;
+        })
+        .join("|");
+      if (key !== w.__pins) {
+        w.__pins = key;
+        w.__since = now;
+        return false;
+      }
+      return now - (w.__since ?? now) > 500;
+    },
+    undefined,
+    { timeout: timeoutMs, polling: 100 },
+  );
+}

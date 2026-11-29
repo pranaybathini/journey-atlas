@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { glideSeconds } from "../core";
 import { JourneyProvider } from "./JourneyProvider";
 import { cn } from "./cn";
 import type { JourneyGlobeProps } from "./globe/JourneyGlobe";
@@ -17,14 +16,13 @@ import { lazyClient } from "./lazy";
 import { Narrator } from "./narrator/Narrator";
 import type { NarratorAdapter } from "./narrator/adapter";
 import { StoryText } from "./story/StoryText";
+import { DIVE_SECONDS, travelSeconds } from "./story/timing";
 import { useScrollJourney } from "./story/useScrollJourney";
 import { useJourney } from "./useJourney";
 
 const LazyFlat = lazyClient<{ c: MotionValue<number> }>(() => import("./flat/FlatMap"));
 const LazyGlobe = lazyClient<JourneyGlobeProps>(() => import("./globe/JourneyGlobe"));
 
-/** Seconds the opening dive to the first place takes. */
-const DIVE_SECONDS = 3.6;
 /** How long the narrator holds after the intro before diving in. */
 const DIVE_DELAY_MS = 2600;
 /** Never leave the narrator silent if a texture is slow. */
@@ -102,7 +100,8 @@ function Story({ assets, renderer = "auto", narrator, className }: Omit<JourneyP
   const last = journey.count - 1;
   return (
     <div className={cn("relative", className)}>
-      <div className="fixed inset-0 z-0 bg-[#03060d]">
+      {/* `lvh`: sized for the toolbar hidden, so the canvas never resizes as it slides in and out */}
+      <div className="fixed inset-x-0 top-0 z-0 h-screen bg-[#03060d] supports-[height:100lvh]:h-[100lvh]">
         {mode === "3d" && (
           <GlobeBoundary onFail={useFlat}>
             <LazyGlobe c={c} compact={compact} assets={assets} onReady={onReady} />
@@ -116,13 +115,8 @@ function Story({ assets, renderer = "auto", narrator, className }: Omit<JourneyP
         ready={ready}
         reduce={reduce}
         narrator={narrator}
-        onNext={() =>
-          goTo(
-            Math.min(last, index + 1),
-            index === 0 ? DIVE_SECONDS : glideSeconds(journey, index, index + 1),
-          )
-        }
-        onJump={(i) => goTo(i, glideSeconds(journey, index, i))}
+        onNext={() => goTo(Math.min(last, index + 1), travelSeconds(journey, index, index + 1))}
+        onJump={(i) => goTo(i, travelSeconds(journey, index, i))}
         onIntroDone={onIntroDone}
         onReplay={() => {
           autoDived.current = false;

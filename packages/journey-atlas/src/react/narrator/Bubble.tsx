@@ -168,7 +168,7 @@ export function Bubble(p: BubbleProps) {
               </ul>
             )}
 
-            <div className="mt-4 flex items-center justify-between gap-2">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
               <nav aria-label="Chapters" className="-ml-1.5 flex shrink-0">
                 {p.chapters.map((c, i) => (
                   <button
@@ -192,7 +192,7 @@ export function Bubble(p: BubbleProps) {
                 ))}
               </nav>
               {last ? (
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={p.onReplay}

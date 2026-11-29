@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { content, scrollToChapter, stopIds, watchErrors } from "./helpers";
+import { content, scrollToChapter, settle, stopIds, watchErrors } from "./helpers";
 
 test("8. flat map: every chapter frames its place; pins, legs and traveller appear as the story moves", async ({
   page,
@@ -16,7 +16,7 @@ test("8. flat map: every chapter frames its place; pins, legs and traveller appe
   for (let i = 0; i < content.chapters.length; i++) {
     await test.step(`chapter ${i}: ${content.chapters[i]?.title}`, async () => {
       await scrollToChapter(page, i);
-      await page.waitForTimeout(1400);
+      await settle(page);
       const stop = content.chapters[i]?.stop;
       if (stop) {
         const box = await page.locator(`[data-stop="${stop}"]`).boundingBox();
@@ -39,7 +39,7 @@ test("9. flat map: the Mumbai to Auckland leg stays one clean line across the Pa
 }, info) => {
   await page.goto("/?renderer=flat");
   await scrollToChapter(page, 5);
-  await page.waitForTimeout(1500);
+  await settle(page);
   const ds = await page
     .locator("svg path:not([data-land])")
     .evaluateAll((els) => els.map((e) => e.getAttribute("d") ?? ""));

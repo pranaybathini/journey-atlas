@@ -51,13 +51,12 @@ describe("JourneyGlobe", () => {
     expect(typeof seen.monitor?.onDecline).toBe("function");
   });
 
-  it("drops to a pixel ratio of 1 on decline and recovers on incline", () => {
+  it("drops to a pixel ratio of 1 on decline and stays there (no flip-flopping between two sizes)", () => {
     mount();
-    const monitor = seen.monitor as { onDecline: () => void; onIncline: () => void };
+    const monitor = seen.monitor as { onDecline: () => void; onIncline?: () => void };
+    expect(monitor.onIncline).toBeUndefined();
     act(() => monitor.onDecline());
     expect(seen.canvas?.dpr).toEqual([1, 1]);
-    act(() => (seen.monitor as typeof monitor).onIncline());
-    expect(seen.canvas?.dpr).toEqual([1, 1.75]);
   });
 
   it("uses a lower pixel ceiling when compact", () => {

@@ -2,6 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 
 /** Typed characters per second. */
 const CPS = 44;
+/**
+ * Characters added per update. Two at half the rate looks the same but halves the re-renders of
+ * the card, which compete with the camera for the main thread on a phone.
+ */
+const PER_TICK = 2;
 /** Pause between lines (ms). */
 const LINE_GAP = 650;
 
@@ -32,7 +37,10 @@ export function useTypewriter(
     const text = lines[line];
     if (text === undefined) return;
     if (chars < text.length) {
-      const id = window.setTimeout(() => setChars((n) => n + 1), 1000 / CPS);
+      const id = window.setTimeout(
+        () => setChars((n) => Math.min(text.length, n + PER_TICK)),
+        (1000 * PER_TICK) / CPS,
+      );
       return () => window.clearTimeout(id);
     }
     if (line < last) {
