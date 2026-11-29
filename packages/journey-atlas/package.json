@@ -22,7 +22,7 @@
   },
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "schema", "assets"],
+  "files": ["dist", "schema", "assets", "bin"],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -36,6 +36,9 @@
       "types": "./dist/sprite-buddy.d.ts",
       "import": "./dist/sprite-buddy.js"
     }
+  },
+  "bin": {
+    "journey-atlas": "./bin/journey-atlas.mjs"
   },
   "scripts": {
     "build": "tsup",

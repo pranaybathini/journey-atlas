@@ -6,7 +6,7 @@
     "ignore": [
       "zod"
     ],
-    "limit": "6.5 kB"
+    "limit": "7.5 kB"
   },
   {
     "name": "core with zod",

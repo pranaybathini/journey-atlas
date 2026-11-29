@@ -33,6 +33,13 @@ The narrator is an emoji by default. For a sprite pet install `sprite-buddy` and
 `narrator={spriteBuddyNarrator("/pets/blip/")}` from `journey-atlas/sprite-buddy`; pass `narrator={null}`
 for a text card only.
 
+## Real routes
+
+Flights are computed arcs. Trains, buses and walks follow a real path: import a GPX or GeoJSON
+file into a leg with `npx journey-atlas route track.gpx --into journey.json --leg from:to`
+(see [content format](https://github.com/pranaybathini/journey-atlas/blob/master/docs/content-format.md)).
+Distances assume a spherical Earth, accurate to about half a percent.
+
 ## Peer dependencies
 
 All peers are optional so the core entry installs alone. Install what the entry you import needs:

@@ -68,4 +68,30 @@ describe("buildLegPaths", () => {
     const doc = { ...rest, chapters: rest.chapters.slice(0, 1) };
     expect(buildLegPaths(compileJourney(doc), flat)).toEqual([]);
   });
+
+  it("draws a dense real-world route as clean, finite geometry that matches its length", () => {
+    const content = structuredClone(sampleJson) as typeof sampleJson & {
+      legs: { via?: unknown; km?: number }[];
+    };
+    const { fromPos, toPos } = compileJourney(structuredClone(sampleJson)).legs[0] ?? {};
+    const leg = content.legs[0];
+    if (!leg || !fromPos || !toPos) throw new Error("fixture changed");
+    // biome-ignore lint/performance/noDelete: the leg must have no length of its own, so it is measured from the route
+    delete leg.km;
+    leg.via = Array.from({ length: 200 }, (_, i): [number, number] => {
+      const t = (i + 1) / 201;
+      return [
+        fromPos.lat + (toPos.lat - fromPos.lat) * t + Math.sin(t * 40) * 0.05,
+        fromPos.lon + (toPos.lon - fromPos.lon) * t,
+      ];
+    });
+    const j = compileJourney(content);
+    const [path] = buildLegPaths(j, flat);
+    if (!path) throw new Error("no path");
+    expect(path.pts.every(Number.isFinite)).toBe(true);
+    const total = path.cum[path.cum.length - 1] ?? 0;
+    const km = j.legs[0]?.km ?? 0;
+    expect(total).toBeGreaterThan(km * 0.95);
+    expect(total).toBeLessThan(km * 1.1);
+  });
 });

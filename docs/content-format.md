@@ -63,6 +63,22 @@ Scrolling moves through the chapters, one screen each. The camera flies between 
 
 Legs must be sorted by starting chapter.
 
+### Real routes for trains, roads and walks
+
+Flights need nothing: the arc is computed. A train, bus or walk should follow the real path, which
+is the `via` list. Do not type it by hand; import it from a recorded or planned route. Export a
+GPX or GeoJSON file (from a fitness app, a route planner, or an OpenStreetMap-based router such as
+OSRM or Valhalla), then:
+
+```sh
+npx journey-atlas route ride.gpx --into journey.json --leg marrakesh:nairobi
+```
+
+This thins the track to at most 200 points (`--max`) that keep its shape, drops its two ends (the
+leg's own stops), checks the ends are near those stops, validates the result and writes it into the
+leg. Without `--into` it prints the list. In code, use `parseGpx`, `parseGeoJson` and `routeToVia`
+from `journey-atlas`. Files are scanned for coordinates only, never executed or run through an XML parser.
+
 ## Modes and icons
 
 Built-in modes: `intro`, `home`, `walk`, `bicycle`, `bus`, `train`, `flight`, `remote`, `overview`.

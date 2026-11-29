@@ -14,6 +14,7 @@ const required = [
   "package.json",
   "README.md",
   "LICENSE",
+  "bin/journey-atlas.mjs",
   "dist/index.js",
   "dist/index.d.ts",
   "dist/react.js",
@@ -23,7 +24,7 @@ const required = [
   "schema/journey.schema.json",
   "assets/land-110m.json",
 ];
-const allowed = /^(dist|schema|assets)\//;
+const allowed = /^(dist|schema|assets|bin)\//;
 const missing = required.filter((f) => !files.includes(f));
 const stray = files.filter((f) => !required.includes(f) && !allowed.test(f));
 
