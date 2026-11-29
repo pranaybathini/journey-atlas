@@ -12,6 +12,11 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # the package supports Node 20; the dev tools (size-limit) need 22, so the tool-only steps run there
+        node: [20, 22]
     steps:
       - uses: actions/checkout@v4
 
@@ -20,7 +25,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node }}
           cache: pnpm
 
       - name: Install
@@ -53,6 +58,7 @@ jobs:
         run: pnpm check:pack
 
       - name: Size budgets
+        if: matrix.node == 22
         run: pnpm size
 
       - name: Privacy guard
@@ -60,9 +66,11 @@ jobs:
         run: pnpm check:private
 
       - name: Install browser
+        if: matrix.node == 22
         run: pnpm --filter journey-atlas-demo exec playwright install --with-deps chromium
 
       - name: Demo build and smoke tests
+        if: matrix.node == 22
         run: |
           pnpm --filter journey-atlas-demo build
           pnpm e2e
