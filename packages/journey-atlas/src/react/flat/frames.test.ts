@@ -100,6 +100,15 @@ describe("chapterFits", () => {
     expect(fit.scale).toBeLessThan(0.2);
   });
 
+  it("frames the place in the part of the screen the card leaves clear", () => {
+    const stop = journey.content.stops.nairobi;
+    if (!stop) throw new Error("no stop");
+    const wide = project(stop, chapterFits(journey, 1.6)[2] as never);
+    expect(wide.x).toBeGreaterThan(0.45); // right of the card on a wide screen
+    const phone = project(stop, chapterFits(journey, 0.5)[2] as never);
+    expect(phone.y).toBeLessThan(0.5); // above the card on a phone
+  });
+
   it("has no frames for a viewport of zero width", () => {
     expect(chapterFits(journey, 0).every((f) => Number.isFinite(f.scale))).toBe(true);
   });
