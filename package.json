@@ -15,7 +15,10 @@
     "check:private": "node scripts/check-private.mjs",
     "gen:schema": "node scripts/gen-schema.mjs",
     "size": "size-limit",
-    "e2e": "pnpm --filter journey-atlas-demo e2e"
+    "e2e": "pnpm --filter journey-atlas-demo e2e",
+    "e2e:ui": "pnpm --filter journey-atlas-demo build && pnpm --filter journey-atlas-demo exec playwright test --ui",
+    "e2e:headed": "pnpm --filter journey-atlas-demo build && pnpm --filter journey-atlas-demo exec playwright test --headed",
+    "e2e:report": "pnpm --filter journey-atlas-demo exec playwright show-report"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",

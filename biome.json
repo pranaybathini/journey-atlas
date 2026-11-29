@@ -17,7 +17,9 @@
       "node_modules",
       ".next",
       "public",
-      "packages/journey-atlas/schema"
+      "packages/journey-atlas/schema",
+      "playwright-report",
+      ".playwright-mcp"
     ]
   },
   "formatter": {

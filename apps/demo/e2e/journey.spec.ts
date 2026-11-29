@@ -1,0 +1,125 @@
+import { expect, test } from "@playwright/test";
+import { card, content, scrollToChapter, waitTyped, watchErrors } from "./helpers";
+
+const next = (page: import("@playwright/test").Page) =>
+  page.getByRole("button", { name: /^(Show me|Next)/ });
+const scrollY = (page: import("@playwright/test").Page) => page.evaluate(() => window.scrollY);
+
+test("1. intro: the narrator types, shows its sprite, then dives to the first place by itself", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto("/?renderer=3d");
+  await expect(card(page)).toContainText(content.chapters[0]?.title ?? "");
+  await waitTyped(page, 0);
+  const sprite = page.locator("[data-narrator-character] span").first();
+  await expect(sprite).toHaveCSS("background-image", /spritesheet/);
+  await test.step("auto-dive to chapter 1", async () => {
+    await expect.poll(() => scrollY(page), { timeout: 25_000 }).toBeGreaterThan(100);
+    await expect(card(page)).toContainText(content.chapters[1]?.title ?? "", { timeout: 15_000 });
+  });
+  expect(errors()).toEqual([]);
+});
+
+test("2. Next walks through every chapter; the last one shows the links and Replay returns to the start", async ({
+  page,
+}) => {
+  await page.goto("/?renderer=3d");
+  await expect(card(page)).toContainText("Hello");
+  const h = (await page.viewportSize())?.height ?? 800;
+  await next(page).click();
+  for (let i = 1; i < content.chapters.length; i++) {
+    await expect(card(page)).toContainText(content.chapters[i]?.title ?? "", { timeout: 15_000 });
+    await expect.poll(() => scrollY(page), { timeout: 15_000 }).toBeGreaterThan(i * h - 40);
+    if (i < content.chapters.length - 1) await next(page).click();
+  }
+  await test.step("links on the last chapter", async () => {
+    const links = card(page).locator("a");
+    await expect(links).toHaveCount(content.profile.links.length);
+    for (let i = 0; i < content.profile.links.length; i++) {
+      await expect(links.nth(i)).toHaveAttribute("href", content.profile.links[i]?.url ?? "");
+      await expect(links.nth(i)).toHaveAttribute("target", "_blank");
+      await expect(links.nth(i)).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    await expect(next(page)).toHaveCount(0);
+  });
+  await test.step("replay", async () => {
+    await page.getByRole("button", { name: "Replay the journey" }).click();
+    await expect(card(page)).toContainText("Hello, I am Mara", { timeout: 15_000 });
+    await expect.poll(() => scrollY(page), { timeout: 15_000 }).toBeLessThan(10);
+  });
+});
+
+test("3. the chapter dots jump straight to a chapter", async ({ page }) => {
+  await page.goto("/?renderer=3d");
+  await page.getByRole("button", { name: /^Chapter 5:/ }).click();
+  await expect(card(page)).toContainText(content.chapters[4]?.title ?? "", { timeout: 15_000 });
+  await expect(page.getByRole("button", { name: /^Chapter 5:/ })).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+});
+
+test("4. the reader taking over (wheel) stops a glide", async ({ page }) => {
+  await page.goto("/?renderer=3d");
+  await page.getByRole("button", { name: /^Chapter 6:/ }).click();
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(200);
+  await page.evaluate(() => window.dispatchEvent(new WheelEvent("wheel")));
+  const stopped = await scrollY(page);
+  await page.waitForTimeout(1200);
+  expect(Math.abs((await scrollY(page)) - stopped)).toBeLessThan(5);
+  expect(stopped).toBeLessThan(5 * 800 - 50);
+});
+
+test("5. the photo opens in a dialog with its credit, and closes with the button and with Escape", async ({
+  page,
+}) => {
+  await page.goto("/?renderer=3d");
+  await scrollToChapter(page, 2);
+  await page.getByRole("button", { name: "Photo of Marrakesh" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Illustration by the journey-atlas authors");
+  await expect(dialog.locator("img")).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "Photo of Marrakesh" }).click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
+test("6. a 360 photo opens as a sphere with its own canvas", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/?renderer=3d");
+  await scrollToChapter(page, 2);
+  await page.getByRole("button", { name: "360° view of Marrakesh" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator("canvas")).toBeVisible({ timeout: 15_000 });
+  await expect(dialog).toContainText("Drag to look around");
+  await expect(dialog).toContainText("synthetic");
+  await page.waitForTimeout(1500);
+  const box = await dialog.locator("canvas").boundingBox();
+  if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    (box?.x ?? 0) + (box?.width ?? 0) / 2 + 120,
+    (box?.y ?? 0) + (box?.height ?? 0) / 2,
+    { steps: 8 },
+  );
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  expect(errors()).toEqual([]);
+});
+
+test("7. the whole story is in the page as text for screen readers", async ({ page }) => {
+  await page.goto("/");
+  const sections = page.locator("section");
+  await expect(sections).toHaveCount(content.chapters.length);
+  for (let i = 0; i < content.chapters.length; i++) {
+    const ch = content.chapters[i];
+    await expect(sections.nth(i)).toContainText(ch?.title ?? "", { useInnerText: false });
+    for (const line of ch?.lines ?? []) await expect(sections.nth(i)).toContainText(line);
+  }
+  await expect(page.locator("h1")).toHaveCount(1);
+});

@@ -11,3 +11,5 @@ coverage
 test-results
 *.tsbuildinfo
 next-env.d.ts
+playwright-report
+.playwright-mcp

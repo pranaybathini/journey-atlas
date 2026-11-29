@@ -99,6 +99,14 @@ describe("FlatMap", () => {
     expect(container.textContent).not.toMatch(/India/i);
   });
 
+  it("keeps the land outline one pixel wide at any zoom", () => {
+    const { container } = mount(structuredClone(nonIndia));
+    const land = container.querySelector("path[data-land]");
+    expect(land?.getAttribute("vector-effect")).toBe("non-scaling-stroke");
+    for (const use of container.querySelectorAll("use"))
+      expect(use.getAttribute("stroke")).toBeNull();
+  });
+
   it("works for the sample journey too", () => {
     mount(structuredClone(sampleJson));
     expect(screen.getByRole("img", { name: "Lisbon" })).toBeTruthy();

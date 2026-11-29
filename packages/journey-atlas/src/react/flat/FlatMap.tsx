@@ -321,13 +321,10 @@ export function FlatMap({ c }: { c: MotionValue<number> }) {
           <svg className="absolute inset-0 h-full w-full" aria-hidden>
             <g ref={worldRef}>
               <defs>
-                <path id="journey-land" data-land d={LAND_D} />
-              </defs>
-              {[-TURN, 0, TURN].map((dx) => (
-                <use
-                  key={dx}
-                  href="#journey-land"
-                  x={dx}
+                <path
+                  id="journey-land"
+                  data-land
+                  d={LAND_D}
                   fill="#12212b"
                   stroke="#ffffff"
                   strokeOpacity={0.28}
@@ -335,6 +332,9 @@ export function FlatMap({ c }: { c: MotionValue<number> }) {
                   strokeLinejoin="round"
                   vectorEffect="non-scaling-stroke"
                 />
+              </defs>
+              {[-TURN, 0, TURN].map((dx) => (
+                <use key={dx} href="#journey-land" x={dx} />
               ))}
             </g>
             {legs.map((leg, i) => (
