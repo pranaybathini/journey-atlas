@@ -1,0 +1,77 @@
+# Content format
+
+A journey is one JSON document. `parseContent` validates it (and `compileJourney` compiles it); a
+generated [JSON Schema](../packages/journey-atlas/schema/journey.schema.json) is published for editors.
+Point your editor at it with `"$schema"` or your settings. A working example is
+[`apps/demo/content/journey.json`](../apps/demo/content/journey.json).
+
+Everything is plain data: titles and lines are shown as text, never as HTML. URLs must be `http:` or
+`https:`, or a root-relative path such as `/photos/a.jpg`.
+
+## Top level
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `schemaVersion` | `1` | Required. Bumps when the format changes incompatibly. |
+| `profile` | object | `title` (required, becomes the page `h1`), `subtitle`, `links[]` of `{label, url}` shown on the last chapter. |
+| `stops` | record | Places, keyed by an id of `a-z`, `0-9`, `-`. |
+| `chapters` | array | At least one. The narrated story, in order. |
+| `legs` | array | Optional. Routes drawn between stops. Derived from consecutive chapters when omitted. |
+| `areas` | array | Optional. Region names drawn on the map: `{id, label, lat, lon}`. |
+| `modes` | record | Optional. Your own travel modes: `{label, emoji, icon?}`. Ids must not reuse a built-in one. |
+
+## `stops`
+
+`label`, `lat` (-90..90), `lon` (-180..180) are required. Optional: `short` (label used on narrow
+screens), `icon` (a name from the list below, default a map pin), `labelSide` (`left` or `right`,
+default `right`), and `photos[]` of `{url, credit?, license?, pano?, lat?, lon?}`. Set `pano: true` for
+an equirectangular 360 degree photo, which opens as a sphere you can look around in.
+
+## `chapters`
+
+| Field | Notes |
+| --- | --- |
+| `mode` | A built-in or declared mode id. |
+| `when`, `title`, `where` | Strings shown on the card. |
+| `lines` | At least one string; typed out one after another. |
+| `stop` | Optional. The place this chapter is about; its photos appear on the card. |
+| `view` | Where the camera looks; see below. |
+| `tools`, `distance` | Optional tags and a distance string. |
+| `poses` | Optional. The narrator's gesture per line: `wave`, `point`, `thumbsUp`, `yes`, `idle`, `dance`. |
+
+Scrolling moves through the chapters, one screen each. The camera flies between each chapter's `view`.
+
+### `view`
+
+- `"world"`: the whole Earth, turned to face the first stop.
+- `{ "lat", "lon", "range", "tilt" }`: an explicit camera. `range` is kilometres from the ground and
+  `tilt` is degrees from straight down (0..90).
+- `{ "stop", "range", "tilt", "offset"? }`: centred on a stop. `offset: { toward, fraction }` slides the
+  centre part of the way to another stop, to keep a whole leg in frame.
+
+## `legs`
+
+`from`, `to`, `mode` are required. Everything else has a default:
+
+| Field | Default |
+| --- | --- |
+| `chapters` | `[i-1, i]` for the first chapter `i` that arrives at `to`. The leg draws while the reader scrolls across this range. |
+| `via` | none. `[[lat, lon], ...]` stations: the leg follows them like a railway or road, hugging the ground. |
+| `arc` | `0.08` of the leg's length for legs of 100 km or more; `0` for shorter ones and for `via` legs. |
+| `bend` | `0`. Pushes the path sideways, positive to the left of travel. |
+| `km` | The real length (great circle, or along `via`). Shown on the odometer. |
+
+Legs must be sorted by starting chapter.
+
+## Modes and icons
+
+Built-in modes: `intro`, `home`, `walk`, `bicycle`, `bus`, `train`, `flight`, `remote`, `overview`.
+Icon names: `house`, `school`, `graduation-cap`, `building-2`, `notebook-pen`, `map-pin`, `plane`,
+`train-front`, `bus`, `bike`, `footprints`, `laptop`, `sparkles`, `map`, `briefcase`, `mountain`,
+`camera`, `heart`.
+
+## Errors
+
+Invalid content throws a `JourneyContentError` whose `issues` each have a dotted `path`
+(`chapters.2.stop`) and a readable `message`. Unknown stops, modes and bad chapter ranges are all
+caught before anything is drawn.

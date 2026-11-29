@@ -10,7 +10,15 @@
       "tsconfig.base.json",
       "vitest.config.ts"
     ],
-    "ignore": ["dist", "coverage", "test-results", "node_modules", ".next", "public"]
+    "ignore": [
+      "dist",
+      "coverage",
+      "test-results",
+      "node_modules",
+      ".next",
+      "public",
+      "packages/journey-atlas/schema"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

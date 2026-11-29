@@ -1,0 +1,76 @@
+# journey-atlas
+
+A scroll-driven 3D globe for an "about me" page, driven by one JSON document. Your story is a list of
+chapters; a narrator talks through them while the camera flies from place to place and draws the route.
+
+![A chapter of the demo: the camera over Morocco with the route from Lisbon, the traveller on its head, and the story card](docs/images/demo.png)
+
+- **Data, not code.** One versioned, validated document and a [published JSON Schema](packages/journey-atlas/schema/journey.schema.json).
+- **Works anywhere on Earth.** Terrain is optional; the base is a plain earth texture.
+- **Accessible.** The whole story is in the page as text for screen readers and search engines; reduced motion cuts instead of flying; browsers without WebGL get a 2D map.
+- **Light by default.** The heavy parts (three.js globe, 2D map land data, 360 photo viewer) are lazy chunks. The root entry has no React or three.
+
+> Status: in development, not yet published to npm. Until then use it from this workspace.
+
+## Quickstart
+
+```tsx
+"use client";
+import { Journey } from "journey-atlas/react";
+import content from "./journey.json";
+
+export default function Page() {
+  return <Journey content={content} assets={{ earthTexture: "/earth.webp" }} />;
+}
+```
+
+You also need the peers (`react`, `react-dom`, `three`, `@react-three/fiber`, `@react-three/drei`,
+`framer-motion`), an equirectangular earth texture at the URL you pass, and Tailwind v4 scanning the
+package for its classes (`@source "../node_modules/journey-atlas/dist";`) plus a `journey-bob`
+keyframe for the traveller pin (see [`apps/demo/src/app/globals.css`](apps/demo/src/app/globals.css)).
+Pass a stable `content` (a module constant), because it is compiled once per identity.
+
+The narrator is an emoji by default. For a sprite pet install `sprite-buddy` and pass
+`narrator={spriteBuddyNarrator("/pets/blip/")}` from `journey-atlas/sprite-buddy`; pass `narrator={null}`
+for a text card only.
+
+## Content format
+
+See [docs/content-format.md](docs/content-format.md) and the working example in
+[`apps/demo/content/journey.json`](apps/demo/content/journey.json). The core entry works in Node:
+
+```ts
+import { parseContent, compileJourney } from "journey-atlas";
+const journey = compileJourney(json); // throws JourneyContentError with readable issues
+```
+
+## Layout
+
+| Entry | Contents |
+| --- | --- |
+| `journey-atlas` | Schema, compile step and flight maths. No React, no three. |
+| `journey-atlas/react` | `<Journey>`, `useJourney`, the globe, the 2D map and the narrator shell. |
+| `journey-atlas/sprite-buddy` | Optional narrator drawn by a sprite-buddy pet. |
+
+Run the demo with `pnpm install && pnpm --filter journey-atlas-demo dev`.
+
+## Privacy
+
+Your journey is data you write by hand, so nothing is collected or sent anywhere. The repository is
+guarded against committing a particular person's story: `pnpm check:private` fails if any term from
+a local, gitignored denylist (`.private-source/denylist.txt`) appears in tracked files. The demo uses a
+fictional traveller. Importers that read real photos or location history are planned; they will strip
+EXIF, fuzz coordinates and blur a home stop by default.
+
+## Licence and credits
+
+The code is MIT, see [LICENSE](LICENSE). Assets:
+
+| Asset | Source | Licence |
+| --- | --- | --- |
+| Earth texture (demo) | NASA Earth Observatory, Blue Marble: Next Generation | Generally not subject to copyright in the US; acknowledge NASA ([details](apps/demo/public/journey/CREDITS.md)) |
+| World land outline | Natural Earth 110m | Public domain ([details](packages/journey-atlas/assets/CREDITS.md)) |
+| Sample pet "Blip" | sprite-buddy | CC0 1.0 |
+| Demo photo | Illustration by the project | CC0 1.0 |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to work on it.
