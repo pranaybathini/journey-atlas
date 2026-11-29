@@ -12,12 +12,18 @@
     "test": "vitest run && node --test scripts/",
     "lint": "biome check .",
     "build": "pnpm -r --if-present build",
-    "check:private": "node scripts/check-private.mjs"
+    "check:private": "node scripts/check-private.mjs",
+    "gen:schema": "node scripts/gen-schema.mjs",
+    "size": "size-limit",
+    "e2e": "pnpm --filter journey-atlas-demo e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
+    "@size-limit/esbuild": "^14.3.0",
+    "@size-limit/file": "^14.3.0",
     "jsdom": "^26.0.0",
     "sharp": "^0.35.6",
+    "size-limit": "^14.3.0",
     "typescript": "^5.6.0",
     "vitest": "^3.0.0"
   }
