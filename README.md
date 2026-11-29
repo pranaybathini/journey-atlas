@@ -72,7 +72,7 @@ Run the demo with `pnpm install && pnpm --filter journey-atlas-demo dev`.
 
 ## Privacy
 
-Your journey is data you write by hand, so nothing is collected or sent anywhere. The repository is
+Your journey is data you write by hand. The library collects and sends nothing. The one exception is a command you run yourself: `journey-atlas route --profile ...` (below) asks a routing service for a road or path and sends it the two stop coordinates of that leg, after telling you which server. The repository is
 guarded against committing a particular person's story: `pnpm check:private` fails if any term from
 a local, gitignored denylist (`.private-source/denylist.txt`) appears in tracked files. The demo uses a
 fictional traveller. Importers that read real photos or location history are planned; they will strip

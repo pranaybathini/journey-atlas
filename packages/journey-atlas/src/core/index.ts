@@ -6,3 +6,4 @@ export * from "./compile";
 export * from "./timeline";
 export * from "./format";
 export * from "./routes";
+export * from "./lint";

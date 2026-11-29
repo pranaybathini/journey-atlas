@@ -74,7 +74,18 @@ OSRM or Valhalla), then:
 npx journey-atlas route ride.gpx --into journey.json --leg marrakesh:nairobi
 ```
 
-This thins the track to at most 200 points (`--max`) that keep its shape, drops its two ends (the
+For roads, paths and cycle routes you can ask a routing service instead of exporting a file:
+
+```sh
+npx journey-atlas route --into journey.json --leg lisbon:marrakesh --profile foot
+```
+
+`--profile` is `car`, `foot` or `bike`. This sends the coordinates of the leg's two stops, and
+nothing else, to the public OpenStreetMap routing service (fair use only, and it says so before
+sending). Use `--server https://your-osrm.example` to ask your own OSRM instead. It cannot route
+trains, so export a GPX for rail. It refuses redirects and leaves your file untouched on any failure.
+
+The file import thins the track to at most 200 points (`--max`) that keep its shape, drops its two ends (the
 leg's own stops), checks the ends are near those stops, validates the result and writes it into the
 leg. Without `--into` it prints the list. In code, use `parseGpx`, `parseGeoJson` and `routeToVia`
 from `journey-atlas`. Files are scanned for coordinates only, never executed or run through an XML parser.
@@ -85,6 +96,13 @@ Built-in modes: `intro`, `home`, `walk`, `bicycle`, `bus`, `train`, `flight`, `r
 Icon names: `house`, `school`, `graduation-cap`, `building-2`, `notebook-pen`, `map-pin`, `plane`,
 `train-front`, `bus`, `bike`, `footprints`, `laptop`, `sparkles`, `map`, `briefcase`, `mountain`,
 `camera`, `heart`.
+
+## Checking your content
+
+`npx journey-atlas check journey.json` validates the file and lists things that are valid but look
+wrong: a chapter whose written `distance` disagrees with the route its leg actually draws (the
+odometer would contradict your card), a `distance` on a chapter no leg arrives at, and stops nothing
+uses. `--strict` exits with an error if there is anything to report, for CI. In code: `lintJourney`.
 
 ## Errors
 

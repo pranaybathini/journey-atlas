@@ -1,10 +1,12 @@
 // The route importer, run the way a user runs it: on real files, through the built CLI.
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { promisify } from "node:util";
 
 const CLI = "packages/journey-atlas/bin/journey-atlas.mjs";
 const dir = mkdtempSync(join(tmpdir(), "ja-cli-"));
@@ -103,4 +105,184 @@ test("reads GeoJSON too", () => {
     execFileSync("node", [CLI, "route", geo, "--max", "12"], { encoding: "utf8" }),
   );
   assert.ok(via.length > 3);
+});
+
+test("check: a consistent journey is valid; a contradicting distance is reported; --strict fails", () => {
+  const good = join(dir, "good.json");
+  const bad = join(dir, "bad.json");
+  const doc = content();
+  doc.chapters[2].distance = "800 km";
+  writeFileSync(good, JSON.stringify(doc));
+  const ok = run("check", good, "--strict");
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stderr, /valid, 0 warnings/);
+
+  doc.chapters[2].distance = "9,000 km";
+  writeFileSync(bad, JSON.stringify(doc));
+  const soft = run("check", bad);
+  assert.equal(soft.status, 0);
+  assert.match(soft.stderr, /9,000 km.*leg measures/);
+  assert.equal(run("check", bad, "--strict").status, 1);
+});
+
+test("check: invalid content lists the problems and fails", () => {
+  const broken = join(dir, "broken.json");
+  writeFileSync(broken, JSON.stringify({ schemaVersion: 1 }));
+  const r = run("check", broken);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /not valid content/);
+});
+
+// --- asking a routing service: always against a local fake server, never the real network ---
+
+const execAsync = promisify(execFile);
+const runAsync = (...args) =>
+  execAsync("node", [CLI, ...args]).then(
+    ({ stdout, stderr }) => ({ status: 0, stdout, stderr }),
+    (e) => ({ status: e.code, stdout: e.stdout, stderr: e.stderr }),
+  );
+
+async function withServer(handler, fn) {
+  const requests = [];
+  const server = createServer((req, res) => {
+    requests.push(req.url);
+    handler(req, res);
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  try {
+    await fn(`http://127.0.0.1:${server.address().port}`, requests);
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+}
+
+const osrmOk = (_req, res) => {
+  const coordinates = track.map(([a, o]) => [o, a]);
+  res.setHeader("content-type", "application/json");
+  res.end(
+    JSON.stringify({ code: "Ok", routes: [{ geometry: { type: "LineString", coordinates } }] }),
+  );
+};
+
+test("service: asks only for the leg's two coordinates and writes the route into the leg", async () => {
+  const file = join(dir, "svc.json");
+  writeFileSync(file, JSON.stringify(content()));
+  await withServer(osrmOk, async (server, requests) => {
+    const r = await runAsync(
+      "route",
+      "--into",
+      file,
+      "--leg",
+      "lisbon:marrakesh",
+      "--profile",
+      "foot",
+      "--server",
+      server,
+      "--max",
+      "30",
+    );
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(
+      r.stderr,
+      /asking 127\.0\.0\.1:\d+ for a foot route \(sending only the two stop coordinates\)/,
+    );
+    assert.deepEqual(requests, [
+      "/route/v1/foot/-9.14,38.72;-7.99,31.63?overview=full&geometries=geojson",
+    ]);
+  });
+  const out = JSON.parse(readFileSync(file, "utf8"));
+  assert.ok(out.legs[0].via.length > 5);
+});
+
+test("service: 'no route' is reported and the file is left untouched", async () => {
+  const file = join(dir, "svc2.json");
+  const before = JSON.stringify(content());
+  writeFileSync(file, before);
+  await withServer(
+    (_req, res) =>
+      res.end(JSON.stringify({ code: "NoRoute", message: "Impossible route between points" })),
+    async (server) => {
+      const r = await runAsync(
+        "route",
+        "--into",
+        file,
+        "--leg",
+        "lisbon:marrakesh",
+        "--profile",
+        "car",
+        "--server",
+        server,
+      );
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /found no route \(NoRoute: Impossible route/);
+    },
+  );
+  assert.equal(readFileSync(file, "utf8"), before);
+});
+
+test("service: refuses to follow a redirect to somewhere else", async () => {
+  const file = join(dir, "svc3.json");
+  writeFileSync(file, JSON.stringify(content()));
+  await withServer(
+    (_req, res) => {
+      res.statusCode = 302;
+      res.setHeader("location", "http://127.0.0.1:1/elsewhere");
+      res.end();
+    },
+    async (server) => {
+      const r = await runAsync(
+        "route",
+        "--into",
+        file,
+        "--leg",
+        "lisbon:marrakesh",
+        "--profile",
+        "foot",
+        "--server",
+        server,
+      );
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /could not reach/);
+    },
+  );
+});
+
+test("service: an unreachable server and bad options give clear errors", async () => {
+  const file = join(dir, "svc4.json");
+  writeFileSync(file, JSON.stringify(content()));
+  const down = await runAsync(
+    "route",
+    "--into",
+    file,
+    "--leg",
+    "lisbon:marrakesh",
+    "--profile",
+    "foot",
+    "--server",
+    "http://127.0.0.1:1",
+  );
+  assert.equal(down.status, 1);
+  assert.match(down.stderr, /could not reach 127\.0\.0\.1:1/);
+  assert.match(
+    (await runAsync("route", "--into", file, "--leg", "lisbon:marrakesh", "--profile", "rail"))
+      .stderr,
+    /--profile must be one of/,
+  );
+  assert.match(
+    (
+      await runAsync(
+        "route",
+        "--into",
+        file,
+        "--leg",
+        "lisbon:marrakesh",
+        "--profile",
+        "foot",
+        "--server",
+        "ftp://x",
+      )
+    ).stderr,
+    /http or https/,
+  );
+  assert.match((await runAsync("route", gpx, "--profile", "foot")).stderr, /not for a file/);
 });

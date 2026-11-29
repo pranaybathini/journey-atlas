@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { RouteImportError, parseGeoJson, parseGpx, routeToVia, simplifyRoute } from "./routes";
+import {
+  RouteImportError,
+  parseGeoJson,
+  parseGpx,
+  parseOsrmRoute,
+  routeToVia,
+  simplifyRoute,
+} from "./routes";
 
 const gpx = `<?xml version="1.0"?><gpx><wpt lat="1" lon="1"/><trk><trkseg>
   <trkpt lat="38.7" lon="-9.1"><ele>3</ele></trkpt>
@@ -148,5 +155,45 @@ describe("routeToVia", () => {
         [1, 1],
       ]),
     ).toEqual([]);
+  });
+});
+
+describe("parseOsrmRoute", () => {
+  const ok = {
+    code: "Ok",
+    routes: [
+      {
+        geometry: {
+          type: "LineString",
+          coordinates: [
+            [-9.1, 38.7],
+            [-8.9, 38.9],
+          ],
+        },
+      },
+    ],
+  };
+  it("reads the first route's geometry as [lat, lon]", () => {
+    expect(parseOsrmRoute(ok)).toEqual([
+      [38.7, -9.1],
+      [38.9, -8.9],
+    ]);
+    expect(parseOsrmRoute(JSON.stringify(ok))).toHaveLength(2);
+  });
+  it("reports the service's own reason when there is no route", () => {
+    expect(() =>
+      parseOsrmRoute({ code: "NoRoute", message: "Impossible route between points" }),
+    ).toThrow(/NoRoute: Impossible route/);
+  });
+  it("rejects anything that is not a route answer", () => {
+    expect(() => parseOsrmRoute("<html>")).toThrow(/did not answer with JSON/);
+    expect(() => parseOsrmRoute(null)).toThrow(RouteImportError);
+    expect(() => parseOsrmRoute({ code: "Ok", routes: [] })).toThrow(/no route/);
+    expect(() =>
+      parseOsrmRoute({
+        code: "Ok",
+        routes: [{ geometry: { type: "Point", coordinates: [1, 2] } }],
+      }),
+    ).toThrow(/No LineString/);
   });
 });

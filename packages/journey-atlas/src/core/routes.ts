@@ -192,3 +192,28 @@ export function routeToVia(
   const round = (x: number): number => Math.round(x * 1e5) / 1e5;
   return thin.slice(1, -1).map(([lat, lon]) => [round(lat), round(lon)]);
 }
+
+/**
+ * The route in an OSRM `route` response (the format of OSRM, and of services built on it): the
+ * first route's geometry, requested with `geometries=geojson`. Throws with the service's own
+ * message when it found no route.
+ */
+export function parseOsrmRoute(response: string | unknown): RoutePoint[] {
+  let doc: unknown = response;
+  if (typeof response === "string") {
+    checkSize(response);
+    try {
+      doc = JSON.parse(response);
+    } catch {
+      throw new RouteImportError("The routing service did not answer with JSON");
+    }
+  }
+  if (!isObject(doc)) throw new RouteImportError("The routing service answer is not an object");
+  if (doc.code !== "Ok") {
+    const why = typeof doc.message === "string" ? `: ${doc.message}` : "";
+    throw new RouteImportError(`The routing service found no route (${String(doc.code)}${why})`);
+  }
+  const first = Array.isArray(doc.routes) ? doc.routes[0] : undefined;
+  if (!isObject(first)) throw new RouteImportError("The routing service returned no route");
+  return parseGeoJson(first.geometry);
+}
