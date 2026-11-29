@@ -1,7 +1,6 @@
 # Contributing
 
-Node 20 or newer and pnpm 9. `sprite-buddy` is linked from a sibling checkout (`../sprite-buddy`, built)
-until it is published.
+Node 20 or newer and pnpm 9.
 
 ```sh
 pnpm install

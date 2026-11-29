@@ -36,7 +36,7 @@
     "framer-motion": "^12.6.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "sprite-buddy": "*",
+    "sprite-buddy": "^0.1.1",
     "three": "^0.170.0"
   },
   "peerDependenciesMeta": {
@@ -73,7 +73,7 @@
     "framer-motion": "^12.6.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sprite-buddy": "link:../../../sprite-buddy",
+    "sprite-buddy": "^0.1.1",
     "three": "^0.170.0",
     "tsup": "^8.3.0"
   }

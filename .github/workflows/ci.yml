@@ -14,71 +14,47 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: journey-page
-
-      # sprite-buddy is linked from a sibling checkout until it is published to npm.
-      - uses: actions/checkout@v4
-        with:
-          repository: pranaybathini/sprite-buddy
-          path: sprite-buddy
 
       - uses: pnpm/action-setup@v4
         with:
           version: 9
-          package_json_file: journey-page/package.json
 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: pnpm
-          cache-dependency-path: journey-page/pnpm-lock.yaml
-
-      - name: Build sprite-buddy
-        working-directory: sprite-buddy
-        run: npm ci && npm run build
 
       - name: Install
-        working-directory: journey-page
         run: pnpm install --frozen-lockfile
 
       - name: Typecheck
-        working-directory: journey-page
         run: pnpm typecheck
 
       - name: Lint
-        working-directory: journey-page
         run: pnpm lint
 
       - name: Build
-        working-directory: journey-page
         run: pnpm --filter journey-atlas build
 
       - name: Test
-        working-directory: journey-page
         run: pnpm test
 
       - name: Published schema is current
-        working-directory: journey-page
         run: |
           pnpm gen:schema
           git diff --exit-code packages/journey-atlas/schema
 
       - name: Size budgets
-        working-directory: journey-page
         run: pnpm size
 
       - name: Privacy guard
-        working-directory: journey-page
         # the denylist is local, so the script warns and exits 0 when it is absent
         run: pnpm check:private
 
       - name: Install browser
-        working-directory: journey-page
         run: pnpm --filter journey-atlas-demo exec playwright install --with-deps chromium
 
       - name: Demo build and smoke tests
-        working-directory: journey-page
         run: |
           pnpm --filter journey-atlas-demo build
           pnpm e2e
