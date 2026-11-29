@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "pnpm -r --if-present typecheck",
-    "test": "vitest run && node --test scripts/",
+    "test": "vitest run && node --test scripts/*.test.mjs",
     "lint": "biome check .",
     "build": "pnpm -r --if-present build",
     "check:private": "node scripts/check-private.mjs",
