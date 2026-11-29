@@ -2,7 +2,24 @@
   "name": "journey-atlas",
   "version": "0.0.0",
   "description": "A scroll-driven 3D globe journey page, as a package.",
+  "keywords": ["scroll", "storytelling", "globe", "map", "three", "react", "about-me", "journey"],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pranaybathini/journey-atlas.git",
+    "directory": "packages/journey-atlas"
+  },
+  "homepage": "https://github.com/pranaybathini/journey-atlas#readme",
+  "bugs": {
+    "url": "https://github.com/pranaybathini/journey-atlas/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "type": "module",
   "sideEffects": false,
   "files": ["dist", "schema", "assets"],
@@ -22,7 +39,9 @@
   },
   "scripts": {
     "build": "tsup",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "cp ../../README.md ../../LICENSE .",
+    "postpack": "rm -f README.md LICENSE"
   },
   "dependencies": {
     "clsx": "^2.1.1",

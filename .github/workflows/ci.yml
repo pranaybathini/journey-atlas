@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
 
 concurrency:
@@ -43,6 +43,12 @@ jobs:
         run: |
           pnpm gen:schema
           git diff --exit-code packages/journey-atlas/schema
+
+      - name: Production dependencies have no known vulnerabilities
+        run: pnpm audit --prod --audit-level high
+
+      - name: Tarball contents
+        run: pnpm check:pack
 
       - name: Size budgets
         run: pnpm size

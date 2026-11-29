@@ -24,8 +24,7 @@ export default function Page() {
 }
 ```
 
-You also need the peers (`react`, `react-dom`, `three`, `@react-three/fiber`, `@react-three/drei`,
-`framer-motion`), an equirectangular earth texture at the URL you pass, and Tailwind v4 scanning the
+You also need the peers (see below), an equirectangular earth texture at the URL you pass, and Tailwind v4 scanning the
 package for its classes (`@source "../node_modules/journey-atlas/dist";`) plus a `journey-bob`
 keyframe for the traveller pin (see [`apps/demo/src/app/globals.css`](apps/demo/src/app/globals.css)).
 Pass a stable `content` (a module constant), because it is compiled once per identity.
@@ -33,6 +32,16 @@ Pass a stable `content` (a module constant), because it is compiled once per ide
 The narrator is an emoji by default. For a sprite pet install `sprite-buddy` and pass
 `narrator={spriteBuddyNarrator("/pets/blip/")}` from `journey-atlas/sprite-buddy`; pass `narrator={null}`
 for a text card only.
+
+## Peer dependencies
+
+All peers are optional so the core entry installs alone. Install what the entry you import needs:
+
+| You import | Install |
+| --- | --- |
+| `journey-atlas` | nothing (`zod` ships with it) |
+| `journey-atlas/react` | `react`, `react-dom`, `framer-motion`, `three`, `@react-three/fiber`, `@react-three/drei` |
+| `journey-atlas/sprite-buddy` | the above plus `sprite-buddy` |
 
 ## Content format
 
