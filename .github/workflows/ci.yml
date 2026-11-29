@@ -26,14 +26,14 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      - name: Build (the demo typechecks against the built package)
+        run: pnpm --filter journey-atlas build
+
       - name: Typecheck
         run: pnpm typecheck
 
       - name: Lint
         run: pnpm lint
-
-      - name: Build
-        run: pnpm --filter journey-atlas build
 
       - name: Test
         run: pnpm test
