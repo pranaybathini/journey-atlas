@@ -67,7 +67,7 @@ export function JourneyGlobe({ c, compact, assets, onReady }: JourneyGlobeProps)
       </p>
 
       {assets.attribution && (
-        <p className="absolute right-3 top-[70px] max-w-[70%] text-right text-[9px] leading-snug text-white/55 [text-shadow:0_1px_4px_rgb(0_0_0/0.7)] md:bottom-2 md:top-auto md:text-[10px] md:text-white/45">
+        <p className="absolute right-3 top-[70px] max-w-[70%] rounded bg-black/45 px-1.5 py-0.5 text-right text-[9px] leading-snug text-white/70 md:bottom-2 md:top-auto md:bg-transparent md:p-0 md:text-[10px] md:text-white/45">
           {assets.attribution}
         </p>
       )}
