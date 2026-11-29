@@ -1,0 +1,23 @@
+@import "tailwindcss";
+/* the package's classes live in its build output */
+@source "../../node_modules/journey-atlas/dist";
+
+@keyframes journey-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+html,
+body {
+  background: #03060d;
+  color: #fff;
+}
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}

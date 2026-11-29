@@ -10,7 +10,7 @@
       "tsconfig.base.json",
       "vitest.config.ts"
     ],
-    "ignore": ["dist", "coverage", "test-results", "node_modules", ".next"]
+    "ignore": ["dist", "coverage", "test-results", "node_modules", ".next", "public"]
   },
   "formatter": {
     "indentStyle": "space",

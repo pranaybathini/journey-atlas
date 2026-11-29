@@ -5,20 +5,26 @@
   "scripts": {
     "dev": "pnpm --filter journey-atlas build && next dev",
     "build": "pnpm --filter journey-atlas build && next build",
-    "start": "next start"
+    "start": "next start",
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@tailwindcss/postcss": "^4",
     "framer-motion": "^12.6.5",
     "journey-atlas": "workspace:*",
     "next": "^16.4.6",
+    "postcss": "^8.5.34",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sprite-buddy": "link:../../../sprite-buddy",
+    "tailwindcss": "^4",
     "three": "^0.170.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/three": "^0.170.0",

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "title": "Mara's Journey",
+    "subtitle": "A fictional traveller, and a demo of journey-atlas",
+    "links": [
+      { "label": "Get journey-atlas", "url": "https://github.com/pranaybathini/journey-atlas" },
+      {
+        "label": "Content format",
+        "url": "https://github.com/pranaybathini/journey-atlas#content-format"
+      }
+    ]
+  },
+  "stops": {
+    "lisbon": {
+      "label": "Lisbon",
+      "lat": 38.72,
+      "lon": -9.14,
+      "icon": "house",
+      "labelSide": "left"
+    },
+    "marrakesh": {
+      "label": "Marrakesh",
+      "lat": 31.63,
+      "lon": -7.99,
+      "photos": [
+        {
+          "url": "/journey/photos/souk.svg",
+          "credit": "Illustration by the journey-atlas authors",
+          "license": "CC0 1.0"
+        }
+      ]
+    },
+    "nairobi": { "label": "Nairobi", "lat": -1.29, "lon": 36.82, "icon": "mountain" },
+    "mumbai": { "label": "Mumbai", "lat": 19.08, "lon": 72.88, "icon": "building-2" },
+    "auckland": {
+      "label": "Auckland",
+      "lat": -36.85,
+      "lon": 174.76,
+      "icon": "laptop",
+      "labelSide": "left"
+    }
+  },
+  "chapters": [
+    {
+      "mode": "intro",
+      "when": "Always",
+      "title": "Hello, I am Mara",
+      "where": "Earth",
+      "lines": ["I am not a real person, but this trip is real code.", "Scroll, and come along."],
+      "poses": ["wave", "point"],
+      "view": "world"
+    },
+    {
+      "stop": "lisbon",
+      "mode": "home",
+      "when": "1998",
+      "title": "Growing up",
+      "where": "Lisbon, Portugal",
+      "lines": ["Tiled streets, yellow trams and a sea that always smelled of rain."],
+      "poses": ["wave"],
+      "view": { "stop": "lisbon", "range": 900, "tilt": 40 }
+    },
+    {
+      "stop": "marrakesh",
+      "mode": "flight",
+      "when": "2008",
+      "title": "The first big trip",
+      "where": "Marrakesh, Morocco",
+      "distance": "800 km",
+      "lines": ["A short flight south and everything got louder.", "Spice, noise, mint tea."],
+      "tools": ["Notebook", "Film camera"],
+      "poses": ["yes", "thumbsUp"],
+      "view": { "stop": "marrakesh", "range": 700, "tilt": 55 }
+    },
+    {
+      "stop": "nairobi",
+      "mode": "train",
+      "when": "2012",
+      "title": "Field season",
+      "where": "Nairobi, Kenya",
+      "distance": "6,400 km",
+      "lines": ["Counting birds at dawn, learning Swahili from the night watchman."],
+      "tools": ["Binoculars", "Spreadsheets"],
+      "poses": ["point"],
+      "view": { "stop": "nairobi", "range": 800, "tilt": 45 }
+    },
+    {
+      "stop": "mumbai",
+      "mode": "bus",
+      "when": "2017",
+      "title": "Monsoon city",
+      "where": "Mumbai, India",
+      "distance": "4,500 km",
+      "lines": ["Rain on every window, chai on every corner."],
+      "poses": ["dance"],
+      "view": { "stop": "mumbai", "range": 600, "tilt": 50 }
+    },
+    {
+      "stop": "auckland",
+      "mode": "remote",
+      "when": "Now",
+      "title": "Working from the harbour",
+      "where": "Auckland, New Zealand",
+      "distance": "12,500 km",
+      "lines": ["Laptop, flat white, sea air.", "That is the whole map. Make your own."],
+      "tools": ["Laptop", "Flat white"],
+      "poses": ["wave", "thumbsUp"],
+      "view": { "stop": "auckland", "range": 900, "tilt": 35 }
+    }
+  ],
+  "legs": [
+    { "from": "lisbon", "to": "marrakesh", "mode": "flight" },
+    { "from": "marrakesh", "to": "nairobi", "mode": "train", "via": [[24, 2], [14, 20], [5, 33]] },
+    { "from": "nairobi", "to": "mumbai", "mode": "bus", "arc": 0.05 },
+    { "from": "mumbai", "to": "auckland", "mode": "flight", "bend": 0.1 }
+  ],
+  "areas": [{ "id": "east-africa", "label": "East Africa", "lat": 0.5, "lon": 37.5 }]
+}
