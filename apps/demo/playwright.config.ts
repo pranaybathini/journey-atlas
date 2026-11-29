@@ -1,8 +1,13 @@
 import { defineConfig } from "@playwright/test";
 
+const ci = Boolean(process.env.CI);
+
 export default defineConfig({
   testDir: "e2e",
-  timeout: 90_000,
+  // GitHub's two-core runners draw the 3D globe in software, several times slower than a laptop
+  timeout: ci ? 180_000 : 90_000,
+  expect: { timeout: ci ? 30_000 : 5_000 },
+  retries: ci ? 2 : 0,
   workers: 1,
   reporter: [
     ["list"],
@@ -12,9 +17,10 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3100",
     viewport: { width: 1280, height: 800 },
-    screenshot: "on",
-    video: "on",
-    trace: "on",
+    // locally everything is recorded so the report can be browsed; on CI only failures, to save CPU
+    screenshot: ci ? "only-on-failure" : "on",
+    video: ci ? "retain-on-failure" : "on",
+    trace: ci ? "retain-on-failure" : "on",
   },
   webServer: {
     command: "pnpm exec next start -p 3100",

@@ -182,4 +182,29 @@ describe("camera follow", () => {
     fly(10);
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it("keeps real time on a slow device: a 5 fps frame rate does not slow the flight down", () => {
+    vi.useRealTimers();
+    // drive animation frames by hand, 200 ms apart, like a renderer struggling at 5 fps
+    let now = 1000;
+    const queue: FrameRequestCallback[] = [];
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => queue.push(cb));
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    mount(false);
+    scrollToY(SECTION * 2);
+    let arrivedAt = Number.NaN;
+    for (let i = 0; i < 200 && Number.isNaN(arrivedAt); i++) {
+      now += 200;
+      const frame = queue.splice(0);
+      act(() => {
+        for (const cb of frame) cb(now);
+      });
+      if (Math.abs((latest?.c.get() ?? 0) - 2) < 1e-3) arrivedAt = i * 0.2;
+    }
+    expect(arrivedAt).toBeGreaterThan(0);
+    // the dive (3.6 s) plus one more leg, at a 1.15 margin: about 5 to 8 s. A tight frame clamp
+    // would stretch it several times over.
+    expect(arrivedAt).toBeLessThan(9);
+  });
 });

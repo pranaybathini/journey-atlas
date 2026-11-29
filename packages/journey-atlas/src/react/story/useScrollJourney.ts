@@ -24,8 +24,12 @@ const FOLLOW_TIME = 0.35;
  * hard flick through several chapters flies them one after another instead of in a blink.
  */
 const SPEED_MARGIN = 1.15;
-/** A frame this long (tab was hidden) is treated as this long, so the camera does not lurch. */
-const MAX_STEP_S = 0.05;
+/**
+ * A frame longer than this (the tab was hidden) is treated as this long. It is generous on purpose:
+ * the speed limit already stops the camera lurching, and a tighter clamp would run the camera in
+ * slow motion on any device that renders below 1 / MAX_STEP_S frames a second.
+ */
+const MAX_STEP_S = 0.25;
 /** Position and speed below which the camera is at rest (chapters). */
 const REST = 1e-5;
 
