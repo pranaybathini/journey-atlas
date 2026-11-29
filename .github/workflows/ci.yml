@@ -74,3 +74,13 @@ jobs:
         run: |
           pnpm --filter journey-atlas-demo build
           pnpm e2e
+
+      - name: Upload browser test results
+        if: failure() && matrix.node == 22
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            apps/demo/test-results
+            apps/demo/playwright-report
+          retention-days: 7
