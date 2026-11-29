@@ -1,5 +1,6 @@
+import { useThree } from "@react-three/fiber";
 import type { MotionValue } from "framer-motion";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useJourney } from "../useJourney";
 import { Atmosphere } from "./Atmosphere";
 import { Beacons } from "./Beacons";
@@ -27,13 +28,20 @@ export function GlobeScene({ c, labels, assets, onReady }: SceneProps) {
   const journey = useJourney();
   const terrain = useTerrain(assets.terrain);
   const patches = terrain.patches;
+  // chosen once: swapping textures when a window is resized would reload everything
+  const maxTexture = useThree((s) => s.gl.capabilities.maxTextureSize);
+  const [wide] = useState(() => window.innerWidth >= 768);
+  const earthUrl =
+    assets.earthTextureLarge && wide && maxTexture >= 8192
+      ? assets.earthTextureLarge
+      : assets.earthTexture;
   const urls = useMemo(
-    () => (terrain.ready ? [assets.earthTexture, ...patches.map((p) => p.image)] : []),
-    [terrain.ready, assets.earthTexture, patches],
+    () => (terrain.ready ? [earthUrl, ...patches.map((p) => p.image)] : []),
+    [terrain.ready, earthUrl, patches],
   );
   const ready = useCallback(() => onReady?.(), [onReady]);
   const tex = useTextures(urls, ready);
-  const earth = tex[assets.earthTexture];
+  const earth = tex[earthUrl];
 
   const globeHoles = useMemo(() => holesFor(patches, undefined), [patches]);
   const holes = useMemo(

@@ -40,7 +40,8 @@ export const terrainFragment = /* glsl */ `
     vec3 n = normalize(vNormalW);
     // hillshade relative to flat ground, so the satellite colours stay honest on the plains
     float relief = clamp(1.0 + 1.8 * (dot(n, sun) - dot(up, sun)), 0.55, 1.4);
-    float day = 0.8 + 0.3 * max(dot(up, sun), 0.0);
+    // the same sunlight as the globe underneath, or the edge of every patch shows
+    float day = 0.25 + 0.9 * max(dot(up, sun), 0.0);
     col *= relief * day;
     float d = distance(cameraPosition, vWorld);
     col = mix(col, haze, (1.0 - exp(-d / hazeDist)) * 0.4);

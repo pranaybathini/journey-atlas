@@ -14,7 +14,7 @@ const OUTLINE = `${BUTTON} px-2.5 text-white ring-1 ring-white/25 hover:bg-white
 export type BubbleProps = {
   index: number;
   count: number;
-  chapters: readonly Pick<CompiledChapter, "title">[];
+  chapters: readonly Pick<CompiledChapter, "title" | "mode">[];
   chapter: CompiledChapter;
   mode: ResolvedMode | undefined;
   typing: Typewriter;
@@ -217,7 +217,11 @@ export function Bubble(p: BubbleProps) {
               </div>
             ) : (
               <button type="button" onClick={p.onNext} className={SOLID}>
-                {index === 0 ? "Show me" : "Next"}
+                {index === 0
+                  ? "Show me"
+                  : p.chapters[index + 1]?.mode === "overview"
+                    ? "Overview"
+                    : "Next"}
                 <ArrowDown className="h-3.5 w-3.5" />
               </button>
             )}

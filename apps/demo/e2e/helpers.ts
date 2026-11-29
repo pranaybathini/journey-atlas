@@ -34,6 +34,17 @@ export async function waitTyped(page: Page, i: number) {
  * seconds to arrive and fixed waits are the wrong tool.
  */
 export async function settle(page: Page, timeoutMs = 30_000) {
+  // forget the last call's reading, and give the camera a few frames to set off
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const w = window as unknown as { __pins?: string };
+        w.__pins = undefined;
+        let frames = 5;
+        const tick = () => (--frames > 0 ? requestAnimationFrame(tick) : resolve());
+        requestAnimationFrame(tick);
+      }),
+  );
   await page.waitForFunction(
     () => {
       const w = window as unknown as { __pins?: string; __since?: number };

@@ -97,6 +97,12 @@ Icon names: `house`, `school`, `graduation-cap`, `building-2`, `notebook-pen`, `
 `train-front`, `bus`, `bike`, `footprints`, `laptop`, `sparkles`, `map`, `briefcase`, `mountain`,
 `camera`, `heart`.
 
+## The overview chapter
+
+End with a chapter whose `mode` is `overview` and `view` is `"world"` to show the whole journey. The
+button before it reads **Overview**. If some stop would be over the horizon on the 3D globe, the
+page shows the flat map for that chapter, so every stop and route is on screen.
+
 ## Checking your content
 
 `npx journey-atlas check journey.json` validates the file and lists things that are valid but look

@@ -3,16 +3,8 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { invMercY, mercY } from "../../core";
 import { terrainFragment, terrainVertex } from "./shaders";
-import { EXAG, type Patch } from "./terrain";
+import { EXAG, type Patch, detailFade } from "./terrain";
 import { HAZE, R, SUN, dir } from "./three";
-
-/**
- * Detail layers fade out from 500 km up: at country scale the finer tiles read as hazy
- * rectangles over the base layer, and their detail is sub-pixel anyway.
- */
-function detailFade(level: number, alt: number) {
-  return level === 0 ? 1 : 1 - THREE.MathUtils.smoothstep(alt, 500, 1100);
-}
 
 function buildPatch(p: Patch) {
   const n = p.n;

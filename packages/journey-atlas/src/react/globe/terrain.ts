@@ -19,7 +19,7 @@ export type PatchData = {
 export type Patch = PatchData & { grid: Int16Array; level: number; lift: number; edge: number };
 
 /** Fraction of a patch's width that fades out at each edge, by level. */
-const EDGE = [0.05, 0.16, 0.14] as const;
+const EDGE = [0.16, 0.16, 0.14] as const;
 /** How far a finer layer sits above the one beneath it (km), so it never z-fights. */
 const LIFT = [0, 0.03, 0.06] as const;
 
@@ -120,4 +120,21 @@ export function surfaceRadius(patches: readonly Patch[], lat: number, lon: numbe
   }
   if (best === null) return EARTH_KM;
   return EARTH_KM + (bestHeight * EXAG) / 1000 + best.lift;
+}
+
+/** Camera altitudes (km) between which each level fades from fully drawn to gone. */
+const FADE = [
+  [1800, 3800],
+  [500, 1100],
+] as const;
+
+/**
+ * How strongly a patch of `level` is drawn from `altitude` km up. Detail fades out as the camera
+ * climbs: from far away its pixels are smaller than the screen's and it only reads as a rectangle
+ * laid over the globe.
+ */
+export function detailFade(level: number, altitude: number): number {
+  const [from, to] = FADE[Math.min(level, FADE.length - 1)] ?? FADE[0];
+  const t = Math.max(0, Math.min(1, (altitude - from) / (to - from)));
+  return 1 - t * t * (3 - 2 * t);
 }

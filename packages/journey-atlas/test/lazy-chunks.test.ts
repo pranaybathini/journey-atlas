@@ -11,7 +11,7 @@ const read = (f: string) => readFileSync(join(DIST, f), "utf8");
 const staticImports = (src: string) =>
   [
     ...src.matchAll(
-      /(?:^|\n)\s*(?:import|export)\s[^"'`\n]*?from\s*"([^"]+)"|(?:^|\n)\s*import\s*"([^"]+)"/g,
+      /(?:^|\n)\s*(?:import|export)\s*(?:\{[^}]*\}|[^"'`\n{]*?)\s*from\s*"([^"]+)"|(?:^|\n)\s*import\s*"([^"]+)"/g,
     ),
   ].map((m) => m[1] ?? m[2] ?? "");
 

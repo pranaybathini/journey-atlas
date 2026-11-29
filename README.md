@@ -90,3 +90,14 @@ The code is MIT, see [LICENSE](LICENSE). Assets:
 | Demo photo | Illustration by the project | CC0 1.0 |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to work on it.
+
+## The narrator and the globe
+
+`narratorWidth` sets the character's width on a wide screen in pixels (default 128).
+`spriteBuddyNarrator("/pets/index.json")` shows the first pet in the list; a visitor who picks or
+uploads one with sprite-buddy's `<BuddyLab>` on your site sees that one.
+
+`assets.earthTextureLarge` (8192 px wide) sharpens the globe on large screens, and `assets.terrain`
+adds close-up imagery and elevation around your stops (`scripts/bake-imagery.mjs` bakes the demo's).
+Check the licence of any imagery you ship.
+

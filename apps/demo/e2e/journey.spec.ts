@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { card, content, scrollToChapter, waitTyped, watchErrors } from "./helpers";
 
 const next = (page: import("@playwright/test").Page) =>
-  page.getByRole("button", { name: /^(Show me|Next)/ });
+  page.getByRole("button", { name: /^(Show me|Next|Overview)/ });
 const scrollY = (page: import("@playwright/test").Page) => page.evaluate(() => window.scrollY);
 
 test("1. intro: the narrator types, shows its sprite, then dives to the first place by itself", async ({
@@ -33,14 +33,7 @@ test("2. Next walks through every chapter; the last one shows the links and Repl
     await expect.poll(() => scrollY(page), { timeout: 15_000 }).toBeGreaterThan(i * h - 40);
     if (i < content.chapters.length - 1) await next(page).click();
   }
-  await test.step("links on the last chapter", async () => {
-    const links = card(page).locator("a");
-    await expect(links).toHaveCount(content.profile.links.length);
-    for (let i = 0; i < content.profile.links.length; i++) {
-      await expect(links.nth(i)).toHaveAttribute("href", content.profile.links[i]?.url ?? "");
-      await expect(links.nth(i)).toHaveAttribute("target", "_blank");
-      await expect(links.nth(i)).toHaveAttribute("rel", "noopener noreferrer");
-    }
+  await test.step("the last chapter offers Replay and no Next", async () => {
     await expect(next(page)).toHaveCount(0);
   });
   await test.step("replay", async () => {

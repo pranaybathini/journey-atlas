@@ -39,15 +39,20 @@ function mount(extra: Record<string, unknown> = {}) {
 }
 
 describe("JourneyGlobe", () => {
-  it("renders on demand with no antialiasing", () => {
+  it("renders on demand, with antialiasing only on large screens", () => {
     mount();
     expect(seen.canvas?.frameloop).toBe("demand");
+    expect((seen.canvas?.gl as { antialias: boolean }).antialias).toBe(true);
+  });
+
+  it("skips antialiasing on phones", () => {
+    mount({ compact: true });
     expect((seen.canvas?.gl as { antialias: boolean }).antialias).toBe(false);
   });
 
   it("steps the pixel ratio down when performance drops", () => {
     mount();
-    expect(seen.canvas?.dpr).toEqual([1, 1.75]);
+    expect(seen.canvas?.dpr).toEqual([1, 2]);
     expect(typeof seen.monitor?.onDecline).toBe("function");
   });
 

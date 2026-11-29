@@ -7,16 +7,17 @@ import { type OpenPhoto, PhotoViewer } from "./PhotoViewer";
 import { type NarratorAdapter, emojiNarrator } from "./adapter";
 import { useTypewriter } from "./useTypewriter";
 
-/** Character width for the current screen, matching the slot beside the speech bubble. */
-function useCharacterWidth(): number {
-  const [w, setW] = useState(104);
+/** Character width for the current screen, from the width wanted on a wide one. */
+function useCharacterWidth(wide: number): number {
+  const [scale, setScale] = useState(0.6);
   useEffect(() => {
-    const set = () => setW(window.innerWidth >= 1024 ? 210 : window.innerWidth >= 640 ? 170 : 104);
+    const set = () =>
+      setScale(window.innerWidth >= 1024 ? 1 : window.innerWidth >= 640 ? 0.85 : 0.6);
     set();
     window.addEventListener("resize", set);
     return () => window.removeEventListener("resize", set);
   }, []);
-  return w;
+  return Math.round(wide * scale);
 }
 
 export type NarratorProps = {
@@ -26,6 +27,8 @@ export type NarratorProps = {
   reduce: boolean;
   /** Draws the character. Default: an emoji. `null`: no character, only the story card. */
   narrator?: NarratorAdapter | null | undefined;
+  /** Character width on a wide screen, in CSS pixels. Default 128. */
+  narratorWidth?: number | undefined;
   onNext(): void;
   /** Jump straight to a chapter. */
   onJump(i: number): void;
@@ -44,6 +47,7 @@ export function Narrator({
   ready,
   reduce,
   narrator,
+  narratorWidth = 128,
   onNext,
   onJump,
   onIntroDone,
@@ -54,7 +58,7 @@ export function Narrator({
   const ch = chapters[index];
   const typing = useTypewriter(ch?.lines ?? [], { ready, reduce, resetKey: index });
   const [open, setOpen] = useState<OpenPhoto | null>(null);
-  const width = useCharacterWidth();
+  const width = useCharacterWidth(narratorWidth);
   const introDone = useRef(onIntroDone);
   introDone.current = onIntroDone;
   const close = useCallback(() => setOpen(null), []);
@@ -78,12 +82,11 @@ export function Narrator({
       {character && (
         <div
           data-narrator-character
-          className="relative -mb-1 ml-2 h-[104px] w-[104px] shrink-0 sm:-mr-5 sm:mb-0 sm:ml-0 sm:h-[230px] sm:w-[190px] lg:h-[270px] lg:w-[226px]"
+          className="relative -mb-1 ml-2 flex shrink-0 items-end justify-center sm:-mr-3 sm:mb-0 sm:ml-0"
+          style={{ minWidth: width + 16, minHeight: width }}
           aria-hidden
         >
-          <div className="absolute inset-x-0 bottom-0 flex justify-center">
-            {character.render({ pose, width, still: reduce })}
-          </div>
+          {character.render({ pose, width, still: reduce })}
         </div>
       )}
       <Bubble

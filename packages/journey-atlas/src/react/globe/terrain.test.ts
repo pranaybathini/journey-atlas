@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { EARTH_KM } from "../../core";
-import { EXAG, type PatchData, decodePatch, orderPatches, surfaceRadius } from "./terrain";
+import {
+  EXAG,
+  type PatchData,
+  decodePatch,
+  detailFade,
+  orderPatches,
+  surfaceRadius,
+} from "./terrain";
 
 const box = { west: 10, east: 20, south: 10, north: 20 };
 
@@ -77,5 +84,21 @@ describe("surfaceRadius", () => {
     const base = decodePatch(patch("a", undefined, { heights: encode([0, 0, 0, 0]) }), 0);
     const fine = decodePatch(patch("b", "a", { heights: encode([2000, 2000, 2000, 2000]) }), 1);
     expect(surfaceRadius([base, fine], 15, 15)).toBeGreaterThan(EARTH_KM + (2000 * EXAG) / 1000);
+  });
+});
+
+describe("detailFade", () => {
+  it("draws every level fully up close and drops it from far away", () => {
+    for (const level of [0, 1, 2]) {
+      expect(detailFade(level, 100)).toBe(1);
+      expect(detailFade(level, 10_000)).toBe(0);
+    }
+  });
+  it("hides regional patches in the whole-Earth view, so no rectangles show from space", () => {
+    expect(detailFade(0, 15_000)).toBe(0);
+    expect(detailFade(0, 900)).toBe(1);
+  });
+  it("lets go of close-up levels before regional ones", () => {
+    expect(detailFade(1, 1500)).toBeLessThan(detailFade(0, 1500));
   });
 });

@@ -2,17 +2,7 @@
   "schemaVersion": 1,
   "profile": {
     "title": "Mara's Journey",
-    "subtitle": "A fictional traveller, and a demo of journey-atlas",
-    "links": [
-      {
-        "label": "Get journey-atlas",
-        "url": "https://github.com/pranaybathini/journey-atlas"
-      },
-      {
-        "label": "Content format",
-        "url": "https://github.com/pranaybathini/journey-atlas#content-format"
-      }
-    ]
+    "subtitle": "A fictional traveller, and a demo of journey-atlas"
   },
   "stops": {
     "lisbon": {
@@ -138,7 +128,7 @@
       "title": "Working from the harbour",
       "where": "Auckland, New Zealand",
       "distance": "12,500 km",
-      "lines": ["Laptop, flat white, sea air.", "That is the whole map. Make your own."],
+      "lines": ["Laptop, flat white, sea air."],
       "tools": ["Laptop", "Flat white"],
       "poses": ["wave", "thumbsUp"],
       "view": {
@@ -146,6 +136,15 @@
         "range": 900,
         "tilt": 35
       }
+    },
+    {
+      "mode": "overview",
+      "when": "2000 to now",
+      "title": "The whole journey",
+      "where": "Five places, one map",
+      "lines": ["That is the whole map. Make your own."],
+      "poses": ["dance"],
+      "view": "world"
     }
   ],
   "legs": [

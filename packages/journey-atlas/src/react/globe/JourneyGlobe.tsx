@@ -18,7 +18,7 @@ export type JourneyGlobeProps = {
 export function JourneyGlobe({ c, compact, assets, onReady }: JourneyGlobeProps) {
   const journey = useJourney();
   const labels = useRef(new Map<string, HTMLElement>());
-  const top = compact ? 1.5 : 1.75;
+  const top = compact ? 1.5 : 2;
   // One way only: after a slow patch drop to 1x and stay there. Going back up when frames recover
   // makes a borderline phone flip between two resolutions, and every flip is a visible stutter.
   const [dpr, setDpr] = useState<[number, number]>([1, top]);
@@ -47,7 +47,7 @@ export function JourneyGlobe({ c, compact, assets, onReady }: JourneyGlobeProps)
         frameloop="demand"
         dpr={dpr}
         camera={{ fov: 38, near: 0.05, far: 40000, position: [0, 0, 30000] }}
-        gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
+        gl={{ antialias: !compact, powerPreference: "high-performance", stencil: false }}
         className="!absolute inset-0"
       >
         <PerformanceMonitor onDecline={() => setDpr([1, 1])} />

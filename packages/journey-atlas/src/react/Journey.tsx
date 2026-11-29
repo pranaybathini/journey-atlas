@@ -16,6 +16,7 @@ import { lazyClient } from "./lazy";
 import { Narrator } from "./narrator/Narrator";
 import type { NarratorAdapter } from "./narrator/adapter";
 import { StoryText } from "./story/StoryText";
+import { overviewNeedsFlatMap } from "./story/overview";
 import { DIVE_SECONDS, travelSeconds } from "./story/timing";
 import { useScrollJourney } from "./story/useScrollJourney";
 import { useJourney } from "./useJourney";
@@ -36,6 +37,8 @@ export type JourneyProps = {
   renderer?: "auto" | "3d" | "flat";
   /** Draws the narrator. Default: an emoji. `null`: no character, text card only. */
   narrator?: NarratorAdapter | null;
+  /** The character's width in CSS pixels on a wide screen; smaller screens scale it down. Default 128. */
+  narratorWidth?: number;
   className?: string;
 };
 
@@ -64,7 +67,13 @@ class GlobeBoundary extends Component<
   }
 }
 
-function Story({ assets, renderer = "auto", narrator, className }: Omit<JourneyProps, "content">) {
+function Story({
+  assets,
+  renderer = "auto",
+  narrator,
+  narratorWidth,
+  className,
+}: Omit<JourneyProps, "content">) {
   const journey = useJourney();
   const listRef = useRef<HTMLDivElement>(null);
   const { c, index, goTo, reduce } = useScrollJourney(listRef);
@@ -98,6 +107,10 @@ function Story({ assets, renderer = "auto", narrator, className }: Omit<JourneyP
   }, [goTo, reduce]);
 
   const last = journey.count - 1;
+  // mounted one chapter early, so the map is ready when the overview arrives
+  const overviewSoon =
+    mode === "3d" && [index, index + 1].some((i) => overviewNeedsFlatMap(journey, i));
+  const showOverview = mode === "3d" && overviewNeedsFlatMap(journey, index);
   return (
     <div className={cn("relative", className)}>
       {/* `lvh`: sized for the toolbar hidden, so the canvas never resizes as it slides in and out */}
@@ -108,6 +121,17 @@ function Story({ assets, renderer = "auto", narrator, className }: Omit<JourneyP
           </GlobeBoundary>
         )}
         {mode === "flat" && <LazyFlat c={c} />}
+        {overviewSoon && (
+          <div
+            data-overview
+            className={cn(
+              "absolute inset-0 bg-[#03060d] transition-[opacity,visibility] duration-700",
+              showOverview ? "visible opacity-100" : "invisible opacity-0",
+            )}
+          >
+            <LazyFlat c={c} />
+          </div>
+        )}
       </div>
 
       <Narrator
@@ -115,6 +139,7 @@ function Story({ assets, renderer = "auto", narrator, className }: Omit<JourneyP
         ready={ready}
         reduce={reduce}
         narrator={narrator}
+        narratorWidth={narratorWidth}
         onNext={() => goTo(Math.min(last, index + 1), travelSeconds(journey, index, index + 1))}
         onJump={(i) => goTo(i, travelSeconds(journey, index, i))}
         onIntroDone={onIntroDone}

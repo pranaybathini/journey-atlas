@@ -4,7 +4,7 @@ import { scrollToChapter, settle, watchErrors } from "./helpers";
 test("13. terrain is fetched only when asked for, and the globe still draws", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (r) => requests.push(new URL(r.url()).pathname));
-  await page.goto("/?renderer=3d");
+  await page.goto("/?renderer=3d&terrain=0");
   await expect(page.locator("canvas").first()).toBeVisible();
   await scrollToChapter(page, 2);
   await settle(page);
@@ -22,12 +22,14 @@ test("14. with terrain: patches load in order and the globe shows relief at Marr
   await expect
     .poll(() => requests.filter((p) => p.includes("terrain")).length, { timeout: 20_000 })
     .toBeGreaterThanOrEqual(3);
-  const order = requests.filter((p) => /terrain-(region|city)\.webp|earth\.webp/.test(p));
-  expect(order.findIndex((p) => p.includes("earth"))).toBeLessThan(
-    order.findIndex((p) => p.includes("terrain-region")),
+  const order = requests.filter((p) =>
+    /terrain-(atlantic|marrakesh)\.webp|earth(-8k)?\.webp/.test(p),
   );
-  expect(order.findIndex((p) => p.includes("terrain-region"))).toBeLessThan(
-    order.findIndex((p) => p.includes("terrain-city")),
+  expect(order.findIndex((p) => p.includes("earth"))).toBeLessThan(
+    order.findIndex((p) => p.includes("terrain-atlantic")),
+  );
+  expect(order.findIndex((p) => p.includes("terrain-atlantic"))).toBeLessThan(
+    order.findIndex((p) => p.includes("terrain-marrakesh")),
   );
   await scrollToChapter(page, 2);
   await settle(page);
