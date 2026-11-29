@@ -165,4 +165,20 @@ describe("Narrator", () => {
     expect(container.querySelector("script")).toBeNull();
     expect(container.textContent).toContain("<script>alert(1)</script>");
   });
+
+  it("shows the current chapter at once when chapters change faster than the card can animate", () => {
+    // no animation frames run here: a card that waits for an exit animation before showing the
+    // next chapter would stay on the old one (this happened on slow devices after a fast scroll)
+    const content = sample();
+    const { container, rerender, props } = mount(content, 5, { reduce: false });
+    const show = (index: number) =>
+      rerender(
+        <JourneyProvider content={content}>
+          <Narrator {...props} index={index} reduce={false} />
+        </JourneyProvider>,
+      );
+    for (const i of [4, 3, 2, 1, 0]) show(i);
+    expect(container.textContent).toContain("Hello");
+    expect(container.textContent).not.toContain("Monsoon city");
+  });
 });
