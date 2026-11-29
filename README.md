@@ -40,6 +40,20 @@ file into a leg with `npx journey-atlas route track.gpx --into journey.json --le
 (see [content format](https://github.com/pranaybathini/journey-atlas/blob/master/docs/content-format.md)).
 Distances assume a spherical Earth, accurate to about half a percent.
 
+## SEO
+
+The story text is rendered into the page (the 3D globe is only the visual layer), so search engines and
+screen readers get every chapter without running WebGL. The library does not own your `<head>`, so set
+these in your app. The demo ([`layout.tsx`](https://github.com/pranaybathini/journey-atlas/blob/master/apps/demo/src/app/layout.tsx),
+[`page.tsx`](https://github.com/pranaybathini/journey-atlas/blob/master/apps/demo/src/app/page.tsx)) sets
+the first three; the rest are up to you:
+
+- a `title` and `description` from `profile.title` and `profile.subtitle`
+- Open Graph tags (add an `og:image`, for example a screenshot of the globe)
+- JSON-LD (the demo emits a `WebPage`; a `Person` or `ProfilePage` suits a personal site better)
+- a canonical URL, `robots.txt` and a sitemap
+- keep the page server-rendered; do not hide the story behind a client-only fetch
+
 ## Peer dependencies
 
 All peers are optional so the core entry installs alone. Install what the entry you import needs:
