@@ -14,10 +14,18 @@ export type JourneyGlobeProps = {
   compact: boolean;
   assets: Assets;
   theme?: Theme;
+  freeLook?: boolean;
   onReady?: () => void;
 };
 
-export function JourneyGlobe({ c, compact, assets, theme = "day", onReady }: JourneyGlobeProps) {
+export function JourneyGlobe({
+  c,
+  compact,
+  assets,
+  theme = "day",
+  freeLook = false,
+  onReady,
+}: JourneyGlobeProps) {
   const journey = useJourney();
   const labels = useRef(new Map<string, HTMLElement>());
   const top = compact ? 1.5 : 2;
@@ -61,6 +69,7 @@ export function JourneyGlobe({ c, compact, assets, theme = "day", onReady }: Jou
               assets={assets}
               theme={theme}
               compact={compact}
+              freeLook={freeLook}
               onReady={onFirst}
             />
           </Suspense>

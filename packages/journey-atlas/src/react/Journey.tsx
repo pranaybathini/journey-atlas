@@ -45,6 +45,12 @@ export type JourneyProps = {
    * Set it in code; the page has no switch.
    */
   theme?: Theme;
+  /**
+   * Let a mouse drag turn the globe. It holds where the reader leaves it and eases back to the
+   * story's framing when the story moves on (or on a double click). Off by default; touch is
+   * unaffected, because a finger drag scrolls the page.
+   */
+  freeLook?: boolean;
   className?: string;
 };
 
@@ -79,6 +85,7 @@ function Story({
   narrator,
   narratorWidth,
   theme = "day",
+  freeLook = false,
   className,
 }: Omit<JourneyProps, "content">) {
   const journey = useJourney();
@@ -143,7 +150,14 @@ function Story({
       >
         {mode === "3d" && (
           <GlobeBoundary onFail={useFlat}>
-            <LazyGlobe c={c} compact={compact} assets={assets} theme={theme} onReady={onReady} />
+            <LazyGlobe
+              c={c}
+              compact={compact}
+              assets={assets}
+              theme={theme}
+              freeLook={freeLook}
+              onReady={onReady}
+            />
           </GlobeBoundary>
         )}
         {mode === "flat" && <LazyFlat c={c} theme={theme} />}

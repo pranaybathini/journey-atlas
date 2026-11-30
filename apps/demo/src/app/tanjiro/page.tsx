@@ -10,7 +10,12 @@ export const metadata: Metadata = {
   openGraph: { title, description: subtitle },
 };
 
-type SearchParams = Promise<{ renderer?: string; terrain?: string; theme?: string }>;
+type SearchParams = Promise<{
+  renderer?: string;
+  terrain?: string;
+  theme?: string;
+  look?: string;
+}>;
 
 /**
  * An example journey with a different pet and a baked close-up of every stop. Try
@@ -18,7 +23,7 @@ type SearchParams = Promise<{ renderer?: string; terrain?: string; theme?: strin
  * (see apps/demo/EXAMPLES.md); without them the page still works, with a plainer globe.
  */
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
-  const { renderer, terrain, theme } = await searchParams;
+  const { renderer, terrain, theme, look } = await searchParams;
   const mode = renderer === "flat" || renderer === "3d" ? renderer : undefined;
   return (
     <main>
@@ -30,6 +35,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         terrainUrl="/journey/tanjiro/terrain.json"
         petsUrl="/pets/tanjiro-example/index.json"
         fixedPet
+        freeLook={look !== "0"}
       />
     </main>
   );

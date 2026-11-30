@@ -136,3 +136,70 @@ test("7. the whole story is in the page as text for screen readers", async ({ pa
   }
   await expect(page.locator("h1")).toHaveCount(1);
 });
+
+test("8. free look: a mouse drag turns the globe, holds, and eases back when the story moves on", async ({
+  page,
+}) => {
+  await page.goto("/?renderer=3d&terrain=0&look=1");
+  await expect(card(page)).toContainText(content.chapters[0]?.title ?? "");
+  await next(page).click();
+  await expect(card(page)).toContainText(content.chapters[1]?.title ?? "", { timeout: 15_000 });
+  const pins = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("[data-stop]")]
+        .map((e) => `${e.dataset.stop}:${e.style.transform}`)
+        .join("|"),
+    );
+  // positions that are placed and have stopped moving for three readings in a row
+  const settled = async () => {
+    let prev = "";
+    let same = 0;
+    for (let i = 0; i < 120; i++) {
+      await page.waitForTimeout(250);
+      const now = await pins();
+      same = now === prev && now.includes("translate3d") ? same + 1 : 0;
+      if (same >= 3) return now;
+      prev = now;
+    }
+    return prev;
+  };
+  const before = await settled();
+  await page.mouse.move(700, 150);
+  await page.mouse.down();
+  await page.mouse.move(500, 190, { steps: 8 });
+  await page.mouse.up();
+  const turned = await settled();
+  expect(turned).not.toBe(before);
+  await page.waitForTimeout(800);
+  expect(await settled()).toBe(turned); // it holds where the reader left it
+  await page.mouse.dblclick(700, 150);
+  const back = await settled();
+  expect(back).toBe(before); // and a double click returns to the story's framing
+  await page.mouse.move(700, 150);
+  await page.mouse.down();
+  await page.mouse.move(500, 190, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(settled).not.toBe(before);
+  await page.keyboard.press("ArrowRight");
+  await expect(card(page)).toContainText(content.chapters[2]?.title ?? "", { timeout: 15_000 });
+});
+
+test("9. free look is off by default and ignores drags", async ({ page }) => {
+  await page.goto("/?renderer=3d&terrain=0");
+  await next(page).click();
+  await expect(card(page)).toContainText(content.chapters[1]?.title ?? "", { timeout: 15_000 });
+  const pins = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("[data-stop]")]
+        .map((e) => e.style.transform)
+        .join("|"),
+    );
+  await page.waitForTimeout(3000);
+  const before = await pins();
+  await page.mouse.move(700, 150);
+  await page.mouse.down();
+  await page.mouse.move(500, 190, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(1000);
+  expect(await pins()).toBe(before);
+});

@@ -67,6 +67,19 @@ a starry sky. It is set in code, not by a switch on the page.
 <Journey content={content} assets={assets} theme="night" />
 ```
 
+### Turning the globe
+
+`freeLook` lets a reader drag the globe with a mouse to look around. It is off by default.
+
+```tsx
+<Journey content={content} assets={assets} freeLook />
+```
+
+The globe holds where the reader leaves it, and eases back to the story's framing as soon as the
+story moves (Next, Previous, a dot, scrolling) or on a double click, so every chapter still lands
+framed. Touch is unaffected, because a finger drag is how a phone scrolls the page; the arrow keys
+step through the story, as always.
+
 ### The narrator
 
 The narrator is an emoji by default. For a sprite pet install `sprite-buddy` and pass

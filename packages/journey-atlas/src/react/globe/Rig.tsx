@@ -1,9 +1,10 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import type { MotionValue } from "framer-motion";
-import { type RefObject, useEffect, useMemo, useRef } from "react";
+import { type RefObject, useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { type View, activeLeg, formatKm, latLon, legT, pointAt, viewAt } from "../../core";
 import { useJourney } from "../useJourney";
+import { type Look, applyLook, dragToLook, returnLook } from "./freeLook";
 import { type LabelBox, layoutLabels } from "./labelLayout";
 import type { LegPath } from "./legs";
 import { type Patch, surfaceRadius } from "./terrain";
@@ -38,16 +39,79 @@ export function Rig({
   labels,
   patches,
   paths,
+  freeLook = false,
 }: {
   c: MotionValue<number>;
   labels: LabelMap;
   patches: readonly Patch[];
   paths: readonly LegPath[];
+  /** Let a mouse drag turn the globe; it eases back when the story moves on. */
+  freeLook?: boolean;
 }) {
   const journey = useJourney();
   const phone = useMemo(() => phoneJourney(journey), [journey]);
   const card = useRef<HTMLElement | null>(null);
   const invalidate = useThree((s) => s.invalidate);
+  const look = useRef<Look>({ lon: 0, lat: 0 });
+  const lastC = useRef(0);
+  /** Set while the look is easing back to the story's framing (the story moved, or a double click). */
+  const returning = useRef<{ from: Look; t0: number } | null>(null);
+  const startReturn = useCallback(() => {
+    const { lon, lat } = look.current;
+    if (lon !== 0 || lat !== 0) returning.current = { from: { lon, lat }, t0: performance.now() };
+  }, []);
+  const view_ = useRef({ range: 1000, lat: 0, height: 800 });
+
+  // A mouse drag turns the globe. Touch is left alone: a finger drag is how the page scrolls.
+  useEffect(() => {
+    if (!freeLook) return;
+    let last: { x: number; y: number } | null = null;
+    const blocked = (t: EventTarget | null) =>
+      t instanceof Element &&
+      t.closest("[data-narrator-card], a, button, [role='dialog']") !== null;
+    const down = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || blocked(e.target)) return;
+      last = { x: e.clientX, y: e.clientY };
+      returning.current = null;
+      document.documentElement.style.cursor = "grabbing";
+    };
+    const move = (e: PointerEvent) => {
+      if (!last) return;
+      const d = dragToLook(
+        e.clientX - last.x,
+        e.clientY - last.y,
+        view_.current.range,
+        view_.current.height,
+        view_.current.lat,
+      );
+      look.current.lon += d.lon;
+      look.current.lat += d.lat;
+      last = { x: e.clientX, y: e.clientY };
+      invalidate();
+    };
+    const up = () => {
+      last = null;
+      document.documentElement.style.cursor = "";
+    };
+    const reset = (e: MouseEvent) => {
+      if (blocked(e.target)) return;
+      startReturn();
+      invalidate();
+    };
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    window.addEventListener("dblclick", reset);
+    return () => {
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("dblclick", reset);
+      document.documentElement.style.cursor = "";
+    };
+  }, [freeLook, invalidate, startReturn]);
 
   const anchors = useMemo(() => {
     const m = new Map<string, THREE.Vector3>();
@@ -101,6 +165,30 @@ export function Rig({
       view.lon +=
         (1 - THREE.MathUtils.smoothstep(v0, 0, 0.6)) * 28 * Math.sin(clock.elapsedTime * 0.09);
       invalidate();
+    }
+
+    // The reader's own turn of the globe. It eases back by itself as soon as the story moves
+    // (Next, Previous, a dot, scrolling) or on a double click, so every chapter still lands framed.
+    if (freeLook) {
+      if (Math.abs(v0 - lastC.current) > 1e-4) {
+        lastC.current = v0;
+        startReturn();
+      }
+      const l = look.current;
+      const back = returning.current;
+      if (back) {
+        const r = returnLook(back.from, performance.now() - back.t0);
+        l.lon = r.lon;
+        l.lat = r.lat;
+        if (r.done) returning.current = null;
+        else invalidate();
+      }
+      if (l.lon !== 0 || l.lat !== 0) {
+        const turned = applyLook(view, l);
+        view.lat = turned.lat;
+        view.lon = turned.lon;
+      }
+      view_.current = { range: view.range, lat: view.lat, height: size.height };
     }
 
     // portrait phones see much less ground side to side: pull back on the close-ups

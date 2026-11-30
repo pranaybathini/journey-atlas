@@ -23,11 +23,20 @@ export type SceneProps = {
   assets: Assets;
   theme: Theme;
   compact?: boolean;
+  freeLook?: boolean;
   onReady?: (() => void) | undefined;
 };
 
 /** Composition only: loads terrain and textures, builds route geometry once, and lays the layers out. */
-export function GlobeScene({ c, labels, assets, theme, compact = false, onReady }: SceneProps) {
+export function GlobeScene({
+  c,
+  labels,
+  assets,
+  theme,
+  compact = false,
+  freeLook = false,
+  onReady,
+}: SceneProps) {
   const journey = useJourney();
   const terrain = useTerrain(assets.terrain);
   const patches = useMemo(
@@ -80,7 +89,7 @@ export function GlobeScene({ c, labels, assets, theme, compact = false, onReady 
       })}
       <Routes paths={paths} c={c} />
       <Beacons stops={stops} patches={patches} />
-      <Rig c={c} labels={labels} patches={patches} paths={paths} />
+      <Rig c={c} labels={labels} patches={patches} paths={paths} freeLook={freeLook} />
     </>
   );
 }

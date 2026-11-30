@@ -28,6 +28,8 @@ type Props = {
   terrainUrl?: string | undefined;
   /** The pet list the narrator draws from. Default: the shared pets. */
   petsUrl?: string | undefined;
+  /** Let a mouse drag turn the globe (try `?look=1`). */
+  freeLook?: boolean | undefined;
   /** Hide the link to the pet chooser (examples use a fixed pet). */
   fixedPet?: boolean | undefined;
 };
@@ -40,6 +42,7 @@ export default function ClientJourney({
   terrainUrl,
   petsUrl = "/pets/index.json",
   fixedPet,
+  freeLook,
 }: Props) {
   const narrator = useMemo(() => spriteBuddyNarrator(petsUrl), [petsUrl]);
   const assets =
@@ -51,6 +54,7 @@ export default function ClientJourney({
         assets={assets}
         narrator={narrator}
         {...(theme ? { theme } : {})}
+        {...(freeLook ? { freeLook } : {})}
         {...(renderer ? { renderer } : {})}
       />
       {!fixedPet && (
