@@ -23,6 +23,10 @@ const required = [
   "dist/sprite-buddy.d.ts",
   "schema/journey.schema.json",
   "assets/land-110m.json",
+  "assets/earth.webp",
+  "styles.css",
+  "bin/bake.mjs",
+  "bin/init.mjs",
 ];
 const allowed = /^(dist|schema|assets|bin)\//;
 const missing = required.filter((f) => !files.includes(f));

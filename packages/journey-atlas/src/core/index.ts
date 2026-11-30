@@ -7,3 +7,4 @@ export * from "./timeline";
 export * from "./format";
 export * from "./routes";
 export * from "./lint";
+export { MAX_CHILDREN, planPatches, type BakePatch, type BakeStop } from "./bake";

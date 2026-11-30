@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // journey-atlas route <track.gpx|track.geojson> [--max 200] [--into journey.json --leg from:to]
 // journey-atlas check <journey.json> [--strict]
+// journey-atlas bake <journey.json> [--out public/journey] [--public-path /journey] [--no-earth]
+// journey-atlas init [--dir .]
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { extname } from "node:path";
 import { parseArgs } from "node:util";
@@ -29,6 +31,14 @@ const USAGE = `Usage:
   journey-atlas check <journey.json> [--strict]
       Validate the content and list things that look wrong but are valid (a written distance
       that disagrees with its leg, unused stops). --strict exits 1 if there is anything to report.
+  journey-atlas bake <journey.json> [--out public/journey] [--public-path /journey] [--no-earth] [--force]
+      Download sharp satellite imagery and elevation around every stop and write it as static files
+      (terrain.json, terrain-*.webp, and the earth textures), so close-ups are crisp and the page
+      calls no map service. Sends ONLY the bounding boxes it lists to EOX and AWS (and downloads the
+      NASA Blue Marble). Needs: npm i -D sharp. Imagery: Sentinel-2 cloudless 2016 by EOX, CC BY 4.0.
+  journey-atlas init [--dir .] [--content src/journey.json] [--public public]
+      Set up a project: copies the earth texture into public/journey/, writes a starter journey if
+      you have none, and prints the few lines to paste into your app.
 `;
 
 const fail = (message) => {
@@ -164,6 +174,13 @@ async function main() {
         profile: { type: "string" },
         server: { type: "string" },
         strict: { type: "boolean" },
+        out: { type: "string" },
+        "public-path": { type: "string" },
+        "no-earth": { type: "boolean" },
+        force: { type: "boolean" },
+        dir: { type: "string" },
+        content: { type: "string" },
+        public: { type: "string" },
       },
     });
   } catch (e) {
@@ -172,7 +189,35 @@ async function main() {
   const [command, file] = parsed.positionals;
   const { max, into, leg, profile, server } = parsed.values;
   if (command === "check" && file) return check(file, parsed.values.strict);
-  if (command !== "route") fail(`expected: route or check\n${USAGE}`);
+  if (command === "bake" && file) {
+    const v = parsed.values;
+    const doc = readDoc(file);
+    const out = v.out ?? "public/journey";
+    const publicPath =
+      v["public-path"] ?? `/${out.replace(/^\.?\/?public\/?/, "")}`.replace(/\/$/, "");
+    const { bake } = await import("./bake.mjs");
+    const done = await bake({
+      doc,
+      out,
+      publicPath,
+      earth: !v["no-earth"],
+      force: Boolean(v.force),
+    });
+    const { ATTRIBUTION } = await import("./bake.mjs");
+    console.log(`\nDone. Use it like this:\n
+  assets={{
+    earthTexture: "${done.base}/earth.webp",
+    earthTextureLarge: "${done.base}/earth-8k.webp",
+    terrain: "${done.base}/terrain.json",
+    attribution: ${JSON.stringify(ATTRIBUTION)},
+  }}`);
+    return;
+  }
+  if (command === "init") {
+    const { init } = await import("./init.mjs");
+    return init(parsed.values);
+  }
+  if (command !== "route") fail(`expected: route, check, bake or init\n${USAGE}`);
   if (Boolean(into) !== Boolean(leg)) fail("--into and --leg go together");
   const maxPoints = max === undefined ? 200 : Number(max);
   if (!Number.isInteger(maxPoints) || maxPoints < 3)

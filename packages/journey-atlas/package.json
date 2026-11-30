@@ -22,7 +22,7 @@
   },
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "schema", "assets", "bin"],
+  "files": ["dist", "schema", "assets", "bin", "styles.css"],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -35,7 +35,8 @@
     "./sprite-buddy": {
       "types": "./dist/sprite-buddy.d.ts",
       "import": "./dist/sprite-buddy.js"
-    }
+    },
+    "./styles.css": "./styles.css"
   },
   "bin": {
     "journey-atlas": "./bin/journey-atlas.mjs"
@@ -59,7 +60,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sprite-buddy": "^0.1.1",
-    "three": "^0.170.0"
+    "three": "^0.170.0",
+    "sharp": ">=0.33"
   },
   "peerDependenciesMeta": {
     "@react-three/drei": {
@@ -81,6 +83,9 @@
       "optional": true
     },
     "three": {
+      "optional": true
+    },
+    "sharp": {
       "optional": true
     }
   },
