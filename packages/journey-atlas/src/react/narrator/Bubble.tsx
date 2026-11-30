@@ -200,7 +200,7 @@ export function Bubble(p: BubbleProps) {
                       onClick={() => p.onJump(i)}
                       aria-label={`Chapter ${i + 1}: ${c.title}`}
                       aria-current={i === index ? "step" : undefined}
-                      className="group flex h-7 items-center rounded-full px-[3px] outline-none focus-visible:ring-2 focus-visible:ring-[#5ef2d6]"
+                      className="group flex h-7 min-w-6 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#5ef2d6]"
                     >
                       <span
                         className={cn(
