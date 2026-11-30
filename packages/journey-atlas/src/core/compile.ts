@@ -2,6 +2,7 @@ import { JourneyContentError } from "./errors";
 import { type FlightPlan, WIDTH, groundProgress, planFlight } from "./math/flight";
 import { slerpInto } from "./math/greatCircle";
 import {
+  D2R,
   EARTH_KM,
   type LatLon,
   type View,
@@ -92,8 +93,42 @@ const _a = new Float64Array(3);
 const _b = new Float64Array(3);
 const _p = new Float64Array(3);
 
+/** How much wider than the places themselves a `'fit'` view is, to leave room for the card and labels. */
+const FIT_PADDING = 2.4;
+/** A `'fit'` view never comes closer than this (km), so one stop or a few neighbours stay in context. */
+const FIT_MIN_RANGE = 400;
+/** Past this spread (radians at the Earth's centre) the places no longer sit on one face of the globe. */
+const FIT_MAX_SPREAD = 70 * D2R;
+
+/** Centre the camera on all the stops and back off just far enough to see every one of them. */
+function fitView(content: JourneyContent, worldLon: number): View {
+  const world: View = { lat: WORLD_LAT, lon: worldLon, range: WORLD_RANGE, tilt: 0 };
+  const stops = Object.values(content.stops);
+  const sum = new Float64Array(3);
+  for (const s of stops) {
+    unitVector(s.lat, s.lon, _a);
+    sum[0] = (sum[0] ?? 0) + (_a[0] ?? 0);
+    sum[1] = (sum[1] ?? 0) + (_a[1] ?? 0);
+    sum[2] = (sum[2] ?? 0) + (_a[2] ?? 0);
+  }
+  const length = Math.hypot(sum[0] ?? 0, sum[1] ?? 0, sum[2] ?? 0);
+  if (length < 1e-6) return world;
+  const centre = latLon([(sum[0] ?? 0) / length, (sum[1] ?? 0) / length, (sum[2] ?? 0) / length]);
+  let spread = 0;
+  for (const s of stops) spread = Math.max(spread, angleBetween(centre, s));
+  if (spread > FIT_MAX_SPREAD) return world;
+  const range = (2 * spread * EARTH_KM * FIT_PADDING) / WIDTH;
+  return {
+    lat: centre.lat,
+    lon: centre.lon,
+    range: Math.min(WORLD_RANGE, Math.max(FIT_MIN_RANGE, range)),
+    tilt: 0,
+  };
+}
+
 function resolveView(content: JourneyContent, spec: ViewSpec, worldLon: number): View {
   if (spec === "world") return { lat: WORLD_LAT, lon: worldLon, range: WORLD_RANGE, tilt: 0 };
+  if (spec === "fit") return fitView(content, worldLon);
   if (!("stop" in spec))
     return { lat: spec.lat, lon: spec.lon, range: spec.range, tilt: spec.tilt };
   const s = stopOf(content, spec.stop);

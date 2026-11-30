@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { type MotionValue, useMotionValueEvent } from "framer-motion";
 import { Suspense, useCallback, useRef, useState } from "react";
 import { activeLeg } from "../../core";
+import { SKY, type Theme } from "../theme";
 import { JourneyContext, useJourney } from "../useJourney";
 import { GlobeScene } from "./GlobeScene";
 import { Labels } from "./Labels";
@@ -12,10 +13,11 @@ export type JourneyGlobeProps = {
   c: MotionValue<number>;
   compact: boolean;
   assets: Assets;
+  theme?: Theme;
   onReady?: () => void;
 };
 
-export function JourneyGlobe({ c, compact, assets, onReady }: JourneyGlobeProps) {
+export function JourneyGlobe({ c, compact, assets, theme = "day", onReady }: JourneyGlobeProps) {
   const journey = useJourney();
   const labels = useRef(new Map<string, HTMLElement>());
   const top = compact ? 1.5 : 2;
@@ -41,7 +43,7 @@ export function JourneyGlobe({ c, compact, assets, onReady }: JourneyGlobeProps)
   }, [onReady]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#03060d]">
+    <div className="absolute inset-0 overflow-hidden" style={{ backgroundColor: SKY[theme] }}>
       <Canvas
         flat
         frameloop="demand"
@@ -53,7 +55,7 @@ export function JourneyGlobe({ c, compact, assets, onReady }: JourneyGlobeProps)
         <PerformanceMonitor onDecline={() => setDpr([1, 1])} />
         <JourneyContext.Provider value={journey}>
           <Suspense fallback={null}>
-            <GlobeScene c={c} labels={labels} assets={assets} onReady={onFirst} />
+            <GlobeScene c={c} labels={labels} assets={assets} theme={theme} onReady={onFirst} />
           </Suspense>
         </JourneyContext.Provider>
       </Canvas>
@@ -63,7 +65,7 @@ export function JourneyGlobe({ c, compact, assets, onReady }: JourneyGlobeProps)
       </div>
 
       <p
-        className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm text-white/60 transition-opacity duration-700 ${ready ? "opacity-0" : ""}`}
+        className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm ${theme === "day" ? "text-[#0b1218]/70" : "text-white/60"} transition-opacity duration-700 ${ready ? "opacity-0" : ""}`}
       >
         Loading the map
       </p>

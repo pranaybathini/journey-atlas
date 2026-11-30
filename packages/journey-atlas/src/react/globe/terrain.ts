@@ -126,6 +126,7 @@ export function surfaceRadius(patches: readonly Patch[], lat: number, lon: numbe
 const FADE = [
   [1800, 3800],
   [500, 1100],
+  [200, 480],
 ] as const;
 
 /**

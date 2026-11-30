@@ -2,9 +2,10 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { invMercY, mercY } from "../../core";
+import type { Theme } from "../theme";
 import { terrainFragment, terrainVertex } from "./shaders";
 import { EXAG, type Patch, detailFade } from "./terrain";
-import { HAZE, R, SUN, dir } from "./three";
+import { HAZE, HAZE_DAY, R, SUN, dir } from "./three";
 
 function buildPatch(p: Patch) {
   const n = p.n;
@@ -50,7 +51,8 @@ export function TerrainPatch({
   patch,
   map,
   holes,
-}: { patch: Patch; map: THREE.Texture; holes: THREE.Vector4[] }) {
+  theme,
+}: { patch: Patch; map: THREE.Texture; holes: THREE.Vector4[]; theme: Theme }) {
   const { geometry, center } = useMemo(() => buildPatch(patch), [patch]);
   const { mat, hazeDist, fade, holeCount } = useMemo(() => {
     const hazeDist = { value: 400 };
@@ -62,17 +64,18 @@ export function TerrainPatch({
       transparent: true,
       uniforms: {
         map: { value: map },
-        holes: { value: [0, 1, 2, 3].map((i) => holes[i] ?? new THREE.Vector4()) },
+        holes: { value: Array.from({ length: 8 }, (_, i) => holes[i] ?? new THREE.Vector4()) },
         holeCount,
         edge: { value: patch.edge },
         sun: { value: SUN },
-        haze: { value: HAZE },
+        day: { value: theme === "day" ? 1 : 0 },
+        haze: { value: theme === "day" ? HAZE_DAY : HAZE },
         hazeDist,
         fade,
       },
     });
     return { mat, hazeDist, fade, holeCount };
-  }, [map, holes, patch.edge]);
+  }, [map, holes, patch.edge, theme]);
   useEffect(() => () => mat.dispose(), [mat]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useFrame(({ camera }) => {

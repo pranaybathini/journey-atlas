@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowDown, ExternalLink, MapPin, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, MapPin, RotateCcw } from "lucide-react";
 import type { CompiledChapter, Photo, Profile } from "../../core";
 import { cn } from "../cn";
 import { resolveIcon } from "../icons";
@@ -10,6 +10,9 @@ const BUTTON =
   "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold outline-none transition-[transform,background-color] focus-visible:ring-2 focus-visible:ring-[#5ef2d6] active:scale-[0.98]";
 const SOLID = `${BUTTON} bg-white text-[#0b1218] hover:bg-white/85`;
 const OUTLINE = `${BUTTON} px-2.5 text-white ring-1 ring-white/25 hover:bg-white/10 sm:px-3.5`;
+
+/** Up to this many chapters get a dot each; a longer journey shows only the "n / N" counter. */
+export const MAX_DOTS = 8;
 
 export type BubbleProps = {
   index: number;
@@ -24,6 +27,7 @@ export type BubbleProps = {
   stopLabel: string;
   profile: Profile;
   onNext(): void;
+  onPrev(): void;
   onJump(i: number): void;
   onReplay(): void;
   onOpenPhoto(photo: Photo): void;
@@ -36,6 +40,9 @@ export function Bubble(p: BubbleProps) {
   const ModeIcon = resolveIcon(p.mode?.icon, MapPin);
   const last = index === p.count - 1;
   const links = p.profile.links ?? [];
+  const showDots = p.count > 1 && p.count <= MAX_DOTS;
+  const nextLabel =
+    index === 0 ? "Show me" : p.chapters[index + 1]?.mode === "overview" ? "Overview" : "Next";
 
   return (
     <div
@@ -169,27 +176,52 @@ export function Bubble(p: BubbleProps) {
           )}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
-            <nav aria-label="Chapters" className="-ml-1.5 flex shrink-0">
-              {p.chapters.map((c, i) => (
-                <button
-                  // biome-ignore lint/suspicious/noArrayIndexKey: chapters are a fixed ordered list and may share titles
-                  key={i}
-                  type="button"
-                  onClick={() => p.onJump(i)}
-                  aria-label={`Chapter ${i + 1}: ${c.title}`}
-                  aria-current={i === index ? "step" : undefined}
-                  className="group flex h-7 items-center rounded-full px-[3px] outline-none focus-visible:ring-2 focus-visible:ring-[#5ef2d6]"
-                >
-                  <span
-                    className={cn(
-                      "h-1.5 rounded-full transition-all duration-300",
-                      i === index
-                        ? "w-5 bg-[#5ef2d6]"
-                        : "w-1.5 bg-white/20 group-hover:bg-white/45",
-                    )}
-                  />
-                </button>
-              ))}
+            <nav aria-label="Chapters" className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={p.onPrev}
+                disabled={index === 0}
+                aria-label={
+                  index === 0
+                    ? "Previous chapter"
+                    : `Previous chapter: ${p.chapters[index - 1]?.title ?? ""}`
+                }
+                className={`${OUTLINE} w-9 justify-center px-0 sm:px-0 disabled:pointer-events-none disabled:opacity-30`}
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              {showDots && (
+                <div className="flex">
+                  {p.chapters.map((c, i) => (
+                    <button
+                      // biome-ignore lint/suspicious/noArrayIndexKey: chapters are a fixed ordered list and may share titles
+                      key={i}
+                      type="button"
+                      onClick={() => p.onJump(i)}
+                      aria-label={`Chapter ${i + 1}: ${c.title}`}
+                      aria-current={i === index ? "step" : undefined}
+                      className="group flex h-7 items-center rounded-full px-[3px] outline-none focus-visible:ring-2 focus-visible:ring-[#5ef2d6]"
+                    >
+                      <span
+                        className={cn(
+                          "h-1.5 rounded-full transition-all duration-300",
+                          i === index
+                            ? "w-5 bg-[#5ef2d6]"
+                            : "w-1.5 bg-white/25 group-hover:bg-white/50",
+                        )}
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+              <output
+                className={cn(
+                  "min-w-[3.25rem] text-center text-xs font-medium tabular-nums text-white/70",
+                  showDots && "sr-only",
+                )}
+              >
+                {index + 1} / {p.count}
+              </output>
             </nav>
             {last ? (
               <div className="flex flex-wrap gap-2">
@@ -216,13 +248,15 @@ export function Bubble(p: BubbleProps) {
                 ))}
               </div>
             ) : (
-              <button type="button" onClick={p.onNext} className={SOLID}>
-                {index === 0
-                  ? "Show me"
-                  : p.chapters[index + 1]?.mode === "overview"
-                    ? "Overview"
-                    : "Next"}
-                <ArrowDown className="h-3.5 w-3.5" />
+              <button
+                type="button"
+                onClick={p.onNext}
+                aria-keyshortcuts="ArrowRight"
+                aria-label={`${nextLabel}: ${p.chapters[index + 1]?.title ?? ""}`}
+                className={SOLID}
+              >
+                {nextLabel}
+                <ArrowRight className="h-4 w-4" />
               </button>
             )}
           </div>

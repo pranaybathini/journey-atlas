@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Pose } from "../../core";
 import { modeOf } from "../modeDef";
 import { useJourney } from "../useJourney";
@@ -30,10 +30,10 @@ export type NarratorProps = {
   /** Character width on a wide screen, in CSS pixels. Default 128. */
   narratorWidth?: number | undefined;
   onNext(): void;
+  /** Back one chapter. */
+  onPrev(): void;
   /** Jump straight to a chapter. */
   onJump(i: number): void;
-  /** Called once the intro's lines have all been said. */
-  onIntroDone(): void;
   /** Back to the start, to watch the journey again. */
   onReplay(): void;
 };
@@ -49,8 +49,8 @@ export function Narrator({
   narrator,
   narratorWidth = 128,
   onNext,
+  onPrev,
   onJump,
-  onIntroDone,
   onReplay,
 }: NarratorProps) {
   const journey = useJourney();
@@ -59,14 +59,7 @@ export function Narrator({
   const typing = useTypewriter(ch?.lines ?? [], { ready, reduce, resetKey: index });
   const [open, setOpen] = useState<OpenPhoto | null>(null);
   const width = useCharacterWidth(narratorWidth);
-  const introDone = useRef(onIntroDone);
-  introDone.current = onIntroDone;
   const close = useCallback(() => setOpen(null), []);
-
-  const { finished } = typing;
-  useEffect(() => {
-    if (finished && index === 0 && ready) introDone.current();
-  }, [finished, index, ready]);
 
   if (!ch) return null;
   const stop =
@@ -102,6 +95,7 @@ export function Narrator({
         stopLabel={stop?.label ?? ch.where}
         profile={content.profile}
         onNext={onNext}
+        onPrev={onPrev}
         onJump={onJump}
         onReplay={onReplay}
         onOpenPhoto={(photo) => setOpen({ photo, label: stop?.label ?? ch.where })}

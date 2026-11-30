@@ -24,6 +24,7 @@ import {
 import { cn } from "../cn";
 import { resolveIcon } from "../icons";
 import { modeOf } from "../modeDef";
+import { LAND, LAND_LINE, ROUTE_CSS, SEA, type Theme } from "../theme";
 import { useJourney } from "../useJourney";
 import { chapterFits } from "./frames";
 import { landPathD } from "./landPath";
@@ -55,6 +56,7 @@ type Ctx = {
   w: MotionValue<number>;
   h: MotionValue<number>;
   camera: MotionValue<Fit | null>;
+  theme: Theme;
 };
 
 const _head = new Float64Array(3);
@@ -95,7 +97,7 @@ function LegPath({
     <motion.path
       d={d}
       fill="none"
-      stroke="#5ef2d6"
+      stroke={ROUTE_CSS[ctx.theme]}
       strokeOpacity={ghost ? 0.22 : 1}
       strokeWidth={ghost ? 1.5 : leg.width}
       strokeDasharray={ghost ? "3 5" : leg.dash}
@@ -175,7 +177,9 @@ function AreaLabel({
       style={{ x, y, opacity }}
       className="pointer-events-none absolute left-0 top-0"
     >
-      <span className="block -translate-x-1/2 text-xl font-semibold uppercase tracking-[0.3em] text-white/25 sm:text-2xl">
+      <span
+        className={`block -translate-x-1/2 text-xl font-semibold uppercase tracking-[0.3em] sm:text-2xl ${ctx.theme === "day" ? "text-[#0b1218]/30" : "text-white/25"}`}
+      >
         {area.label}
       </span>
     </motion.div>
@@ -220,6 +224,7 @@ function Traveller({ legs, ctx }: { legs: readonly FlatLeg[]; ctx: Ctx }) {
 }
 
 function ScaleBar({ ctx }: { ctx: Ctx }) {
+  const day = ctx.theme === "day";
   const label = useTransform(() => {
     const fit = ctx.camera.get();
     const H = ctx.h.get();
@@ -235,10 +240,12 @@ function ScaleBar({ ctx }: { ctx: Ctx }) {
     return `about ${nice.toLocaleString("en")} km`;
   });
   return (
-    <div className="pointer-events-none absolute bottom-4 left-4 flex flex-col gap-1 text-[11px] font-medium text-white/60">
+    <div
+      className={`pointer-events-none absolute bottom-4 left-4 flex flex-col gap-1 text-[11px] font-medium ${day ? "text-[#0b1218]/75" : "text-white/60"}`}
+    >
       <motion.span>{label}</motion.span>
       <span
-        className="block h-1.5 border-x-2 border-b-2 border-white/50"
+        className={`block h-1.5 border-x-2 border-b-2 ${day ? "border-[#0b1218]/55" : "border-white/50"}`}
         style={{ width: BAR_PX }}
       />
     </div>
@@ -250,7 +257,7 @@ function ScaleBar({ ctx }: { ctx: Ctx }) {
  * legs drawn as the story reaches them, and the traveller riding the head of the current leg.
  * Cameras are derived from the journey, so it works anywhere on Earth.
  */
-export function FlatMap({ c }: { c: MotionValue<number> }) {
+export function FlatMap({ c, theme = "day" }: { c: MotionValue<number>; theme?: Theme }) {
   const journey = useJourney();
   const ref = useRef<HTMLDivElement>(null);
   const w = useMotionValue(0);
@@ -284,7 +291,7 @@ export function FlatMap({ c }: { c: MotionValue<number> }) {
     framesMV.set(frames);
   }, [frames, framesMV]);
   const camera = useTransform(() => cameraAt(framesMV.get(), c.get()));
-  const ctx: Ctx = { c, w, h, camera };
+  const ctx: Ctx = { c, w, h, camera, theme };
 
   const world = useTransform(() => {
     const fit = camera.get();
@@ -313,7 +320,8 @@ export function FlatMap({ c }: { c: MotionValue<number> }) {
       // biome-ignore lint/a11y/useSemanticElements: a map region, not a form group
       role="group"
       aria-label={label}
-      className="relative h-full w-full overflow-hidden bg-[#06101a]"
+      className="relative h-full w-full overflow-hidden"
+      style={{ backgroundColor: SEA[theme] }}
     >
       {aspect > 0 && (
         <>
@@ -325,9 +333,9 @@ export function FlatMap({ c }: { c: MotionValue<number> }) {
                   id="journey-land"
                   data-land
                   d={LAND_D}
-                  fill="#12212b"
-                  stroke="#ffffff"
-                  strokeOpacity={0.28}
+                  fill={LAND[theme]}
+                  stroke={LAND_LINE[theme]}
+                  strokeOpacity={theme === "day" ? 0.5 : 0.28}
                   strokeWidth={1}
                   strokeLinejoin="round"
                   vectorEffect="non-scaling-stroke"

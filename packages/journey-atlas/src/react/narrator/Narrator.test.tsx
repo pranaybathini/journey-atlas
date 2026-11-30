@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, describe, expect, it, vi } from "vitest";
 import sampleJson from "../../../test/fixtures/sample.json";
 import { JourneyProvider } from "../JourneyProvider";
+import { MAX_DOTS } from "./Bubble";
 import { Narrator } from "./Narrator";
 import type { NarratorAdapter } from "./adapter";
 
@@ -17,8 +18,8 @@ function mount(content: unknown, index: number, extra: Overrides = {}) {
     ready: true,
     reduce: true,
     onNext: vi.fn(),
+    onPrev: vi.fn(),
     onJump: vi.fn(),
-    onIntroDone: vi.fn(),
     onReplay: vi.fn(),
     ...extra,
   };
@@ -111,10 +112,12 @@ describe("Narrator", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
-  it("calls onNext, onJump and onReplay", () => {
+  it("calls onNext, onPrev and onReplay", () => {
     const first = mount(sample(), 1);
     fireEvent.click(screen.getByRole("button", { name: /next/i }));
     expect(first.props.onNext).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: /previous chapter/i }));
+    expect(first.props.onPrev).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: /Chapter 4/ }));
     expect(first.props.onJump).toHaveBeenCalledWith(3);
     cleanup();
@@ -124,11 +127,32 @@ describe("Narrator", () => {
     expect(screen.queryByRole("button", { name: /next/i })).toBeNull();
   });
 
-  it("marks the current chapter", () => {
+  it("says where you are as text, and disables Previous on the first chapter", () => {
+    mount(sample(), 3);
+    expect(screen.getByRole("status").textContent).toBe("4 / 6");
+    cleanup();
+    mount(sample(), 0);
+    expect(
+      (screen.getByRole("button", { name: /previous chapter/i }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+  });
+
+  it("marks the current chapter's dot", () => {
     mount(sample(), 3);
     expect(screen.getByRole("button", { name: /Chapter 4/ }).getAttribute("aria-current")).toBe(
       "step",
     );
+  });
+
+  it("hides the dots on a long journey and keeps the counter and arrows", () => {
+    const doc = sample() as { chapters: Record<string, unknown>[] };
+    const extra = doc.chapters[1];
+    if (!extra) throw new Error("fixture changed");
+    while (doc.chapters.length < MAX_DOTS + 1) doc.chapters.splice(1, 0, { ...extra });
+    mount(doc, 2);
+    expect(screen.queryByRole("button", { name: /^Chapter \d/ })).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe(`3 / ${doc.chapters.length}`);
+    expect(screen.getByRole("button", { name: /previous chapter/i })).toBeTruthy();
   });
 
   it("tells the adapter the pose and whether to hold still", () => {
@@ -149,11 +173,6 @@ describe("Narrator", () => {
     const render_ = vi.fn(() => null);
     mount(sample(), 1, { narrator: { render: render_ } });
     expect(render_).toHaveBeenCalledWith(expect.objectContaining({ pose: "idle" }));
-  });
-
-  it("reports the end of the intro once", () => {
-    const { props } = mount(sample(), 0);
-    expect(props.onIntroDone).toHaveBeenCalledTimes(1);
   });
 
   it("escapes hostile text", () => {

@@ -4,6 +4,7 @@ export { resolveIcon } from "./icons";
 export { lazyClient } from "./lazy";
 export { Journey, type JourneyProps } from "./Journey";
 export type { Assets } from "./globe/types";
+export type { Theme } from "./theme";
 export { StoryText } from "./story/StoryText";
 export { type ScrollJourney, useScrollJourney } from "./story/useScrollJourney";
 export { Narrator, type NarratorProps } from "./narrator/Narrator";

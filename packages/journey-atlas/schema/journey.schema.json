@@ -198,6 +198,10 @@
                 "const": "world"
               },
               {
+                "type": "string",
+                "const": "fit"
+              },
+              {
                 "type": "object",
                 "properties": {
                   "lat": {

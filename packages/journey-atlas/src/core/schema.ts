@@ -52,6 +52,7 @@ const StopSchema = z.object({
 
 const ViewSpecSchema = z.union([
   z.literal("world"),
+  z.literal("fit"),
   z.strictObject({ lat, lon, range: z.number().positive(), tilt: z.number().min(0).max(90) }),
   z.strictObject({
     stop: z.string(),

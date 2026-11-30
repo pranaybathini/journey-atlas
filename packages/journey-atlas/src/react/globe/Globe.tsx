@@ -1,12 +1,17 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import type { Theme } from "../theme";
 import { globeFragment, globeVertex } from "./shaders";
 import { detailFade } from "./terrain";
 import { R, SUN } from "./three";
 
-/** The earth sphere. `holes` are lon/lat rectangles (up to four) that finer terrain draws instead. */
-export function Globe({ map, holes }: { map: THREE.Texture; holes: THREE.Vector4[] }) {
+/** The earth sphere. `holes` are lon/lat rectangles (up to eight) that finer terrain draws instead. */
+export function Globe({
+  map,
+  holes,
+  theme,
+}: { map: THREE.Texture; holes: THREE.Vector4[]; theme: Theme }) {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -15,11 +20,12 @@ export function Globe({ map, holes }: { map: THREE.Texture; holes: THREE.Vector4
         uniforms: {
           map: { value: map },
           sun: { value: SUN },
-          holes: { value: [0, 1, 2, 3].map((i) => holes[i] ?? new THREE.Vector4()) },
+          day: { value: theme === "day" ? 1 : 0 },
+          holes: { value: Array.from({ length: 8 }, (_, i) => holes[i] ?? new THREE.Vector4()) },
           holeCount: { value: holes.length },
         },
       }),
-    [map, holes],
+    [map, holes, theme],
   );
   useEffect(() => () => mat.dispose(), [mat]);
   // the globe is cut away under a patch only while that patch is fully drawn over the hole

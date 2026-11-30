@@ -16,10 +16,11 @@ export const terrainVertex = /* glsl */ `
 
 export const terrainFragment = /* glsl */ `
   uniform sampler2D map;
-  uniform vec4 holes[4];
+  uniform vec4 holes[8];
   uniform int holeCount;
   uniform float edge;
   uniform vec3 sun;
+  uniform float day;
   uniform vec3 haze;
   uniform float hazeDist;
   uniform float fade;
@@ -29,7 +30,7 @@ export const terrainFragment = /* glsl */ `
   varying vec3 vNormalW;
   void main() {
     // finer patches draw here instead
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 8; i++) {
       if (i < holeCount) {
         vec4 h = holes[i];
         if (vLonLat.x > h.x && vLonLat.x < h.z && vLonLat.y > h.y && vLonLat.y < h.w) discard;
@@ -41,8 +42,10 @@ export const terrainFragment = /* glsl */ `
     // hillshade relative to flat ground, so the satellite colours stay honest on the plains
     float relief = clamp(1.0 + 1.8 * (dot(n, sun) - dot(up, sun)), 0.55, 1.4);
     // the same sunlight as the globe underneath, or the edge of every patch shows
-    float day = 0.25 + 0.9 * max(dot(up, sun), 0.0);
-    col *= relief * day;
+    // daylight lifts the shadows and brightens the deep blue of the sea, which reads as dim otherwise
+    col = mix(col, pow(col, vec3(0.78)) * 1.12, day);
+    float light = mix(0.25 + 0.9 * max(dot(up, sun), 0.0), 1.12, day);
+    col *= relief * light;
     float d = distance(cameraPosition, vWorld);
     col = mix(col, haze, (1.0 - exp(-d / hazeDist)) * 0.4);
     vec2 e = min(vUv, 1.0 - vUv);
@@ -63,9 +66,10 @@ export const globeVertex = /* glsl */ `
 
 export const globeFragment = /* glsl */ `
   uniform sampler2D map;
-  uniform vec4 holes[4];
+  uniform vec4 holes[8];
   uniform int holeCount;
   uniform vec3 sun;
+  uniform float day;
   varying vec3 vWorld;
   const float PI = 3.14159265;
   void main() {
@@ -73,17 +77,18 @@ export const globeFragment = /* glsl */ `
     float lon = atan(d.x, d.z);
     float lat = asin(clamp(d.y, -1.0, 1.0));
     vec2 ll = vec2(lon, lat) * (180.0 / PI);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 8; i++) {
       if (i < holeCount) {
         vec4 h = holes[i];
         if (ll.x > h.x && ll.x < h.z && ll.y > h.y && ll.y < h.w) discard;
       }
     }
     vec3 col = texture2D(map, vec2(lon / (2.0 * PI) + 0.5, lat / PI + 0.5)).rgb;
-    float light = 0.25 + 0.9 * max(dot(d, sun), 0.0);
+    col = mix(col, pow(col, vec3(0.78)) * 1.12, day);
+    float light = mix(0.25 + 0.9 * max(dot(d, sun), 0.0), 1.12, day);
     vec3 v = normalize(cameraPosition - vWorld);
     float rim = pow(1.0 - max(dot(d, v), 0.0), 5.0);
-    col = col * light + vec3(0.45, 0.65, 1.0) * rim * 0.18 * max(dot(d, sun) + 0.3, 0.0);
+    col = col * light + vec3(0.45, 0.65, 1.0) * rim * 0.18 * mix(max(dot(d, sun) + 0.3, 0.0), 1.0, day);
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

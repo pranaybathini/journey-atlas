@@ -17,15 +17,16 @@ import { Narrator } from "./narrator/Narrator";
 import type { NarratorAdapter } from "./narrator/adapter";
 import { StoryText } from "./story/StoryText";
 import { overviewNeedsFlatMap } from "./story/overview";
-import { DIVE_SECONDS, travelSeconds } from "./story/timing";
+import { travelSeconds } from "./story/timing";
 import { useScrollJourney } from "./story/useScrollJourney";
+import { SKY, type Theme } from "./theme";
 import { useJourney } from "./useJourney";
 
-const LazyFlat = lazyClient<{ c: MotionValue<number> }>(() => import("./flat/FlatMap"));
+const LazyFlat = lazyClient<{ c: MotionValue<number>; theme?: Theme }>(
+  () => import("./flat/FlatMap"),
+);
 const LazyGlobe = lazyClient<JourneyGlobeProps>(() => import("./globe/JourneyGlobe"));
 
-/** How long the narrator holds after the intro before diving in. */
-const DIVE_DELAY_MS = 2600;
 /** Never leave the narrator silent if a texture is slow. */
 const READY_TIMEOUT_MS = 6000;
 
@@ -39,6 +40,11 @@ export type JourneyProps = {
   narrator?: NarratorAdapter | null;
   /** The character's width in CSS pixels on a wide screen; smaller screens scale it down. Default 128. */
   narratorWidth?: number;
+  /**
+   * `day` (default): the whole Earth in sunlight. `night`: lit from one side against a starry sky.
+   * Set it in code; the page has no switch.
+   */
+  theme?: Theme;
   className?: string;
 };
 
@@ -72,6 +78,7 @@ function Story({
   renderer = "auto",
   narrator,
   narratorWidth,
+  theme = "day",
   className,
 }: Omit<JourneyProps, "content">) {
   const journey = useJourney();
@@ -80,7 +87,6 @@ function Story({
   const [mode, setMode] = useState<"pending" | "3d" | "flat">("pending");
   const [compact, setCompact] = useState(false);
   const [ready, setReady] = useState(false);
-  const autoDived = useRef(false);
 
   useEffect(() => {
     const webgl = renderer === "3d" || (renderer === "auto" && hasWebGL());
@@ -97,16 +103,33 @@ function Story({
   }, []);
   const onReady = useCallback(() => setReady(true), []);
 
-  // The intro ends with the narrator pointing at the Earth: hold a beat, then dive in.
-  const onIntroDone = useCallback(() => {
-    if (autoDived.current || reduce) return;
-    autoDived.current = true;
-    window.setTimeout(() => {
-      if (window.scrollY < 8) goTo(1, DIVE_SECONDS);
-    }, DIVE_DELAY_MS);
-  }, [goTo, reduce]);
-
   const last = journey.count - 1;
+  const step = useCallback(
+    (to: number) => {
+      const next = Math.max(0, Math.min(last, to));
+      if (next !== index) goTo(next, travelSeconds(journey, index, next));
+    },
+    [goTo, index, journey, last],
+  );
+
+  // Nothing moves until the reader asks: the left and right arrow keys step through the chapters.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const t = e.target;
+      if (
+        t instanceof HTMLElement &&
+        (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
+      )
+        return;
+      if (document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      step(index + (e.key === "ArrowRight" ? 1 : -1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [step, index]);
   // mounted one chapter early, so the map is ready when the overview arrives
   const overviewSoon =
     mode === "3d" && [index, index + 1].some((i) => overviewNeedsFlatMap(journey, i));
@@ -114,22 +137,26 @@ function Story({
   return (
     <div className={cn("relative", className)}>
       {/* `lvh`: sized for the toolbar hidden, so the canvas never resizes as it slides in and out */}
-      <div className="fixed inset-x-0 top-0 z-0 h-screen bg-[#03060d] supports-[height:100lvh]:h-[100lvh]">
+      <div
+        className="fixed inset-x-0 top-0 z-0 h-screen supports-[height:100lvh]:h-[100lvh]"
+        style={{ backgroundColor: SKY[theme] }}
+      >
         {mode === "3d" && (
           <GlobeBoundary onFail={useFlat}>
-            <LazyGlobe c={c} compact={compact} assets={assets} onReady={onReady} />
+            <LazyGlobe c={c} compact={compact} assets={assets} theme={theme} onReady={onReady} />
           </GlobeBoundary>
         )}
-        {mode === "flat" && <LazyFlat c={c} />}
+        {mode === "flat" && <LazyFlat c={c} theme={theme} />}
         {overviewSoon && (
           <div
             data-overview
             className={cn(
-              "absolute inset-0 bg-[#03060d] transition-[opacity,visibility] duration-700",
+              "absolute inset-0 transition-[opacity,visibility] duration-700",
               showOverview ? "visible opacity-100" : "invisible opacity-0",
             )}
+            style={{ backgroundColor: SKY[theme] }}
           >
-            <LazyFlat c={c} />
+            <LazyFlat c={c} theme={theme} />
           </div>
         )}
       </div>
@@ -140,13 +167,10 @@ function Story({
         reduce={reduce}
         narrator={narrator}
         narratorWidth={narratorWidth}
-        onNext={() => goTo(Math.min(last, index + 1), travelSeconds(journey, index, index + 1))}
+        onNext={() => step(index + 1)}
+        onPrev={() => step(index - 1)}
         onJump={(i) => goTo(i, travelSeconds(journey, index, i))}
-        onIntroDone={onIntroDone}
-        onReplay={() => {
-          autoDived.current = false;
-          goTo(0, 3);
-        }}
+        onReplay={() => goTo(0, 3)}
       />
 
       {/* one screen of scroll per chapter; the text is for screen readers and search */}
@@ -156,9 +180,10 @@ function Story({
 }
 
 /**
- * A full-screen globe narrated through a journey. Scrolling moves through the chapters (one screen
- * of scroll each); the Next button and the end of the intro glide the scroll for you. The story is
- * also in the page as plain text, for screen readers and search engines.
+ * A full-screen globe narrated through a journey. The story starts on its first chapter and stays
+ * there: the arrow buttons, the left and right arrow keys, or scrolling move through the chapters
+ * (one screen of scroll each). The story is also in the page as plain text, for screen readers and
+ * search engines.
  */
 export function Journey({ content, ...rest }: JourneyProps) {
   return (

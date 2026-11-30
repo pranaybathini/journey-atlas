@@ -1,6 +1,7 @@
 import { useThree } from "@react-three/fiber";
 import type { MotionValue } from "framer-motion";
 import { useCallback, useMemo, useState } from "react";
+import { SKY, type Theme } from "../theme";
 import { useJourney } from "../useJourney";
 import { Atmosphere } from "./Atmosphere";
 import { Beacons } from "./Beacons";
@@ -20,11 +21,12 @@ export type SceneProps = {
   c: MotionValue<number>;
   labels: LabelMap;
   assets: Assets;
+  theme: Theme;
   onReady?: (() => void) | undefined;
 };
 
 /** Composition only: loads terrain and textures, builds route geometry once, and lays the layers out. */
-export function GlobeScene({ c, labels, assets, onReady }: SceneProps) {
+export function GlobeScene({ c, labels, assets, theme, onReady }: SceneProps) {
   const journey = useJourney();
   const terrain = useTerrain(assets.terrain);
   const patches = terrain.patches;
@@ -56,14 +58,20 @@ export function GlobeScene({ c, labels, assets, onReady }: SceneProps) {
 
   return (
     <>
-      <color attach="background" args={["#03060d"]} />
-      <Stars />
-      {earth && <Globe map={earth} holes={globeHoles} />}
+      <color attach="background" args={[SKY[theme]]} />
+      {theme === "night" && <Stars />}
+      {earth && <Globe map={earth} holes={globeHoles} theme={theme} />}
       <Atmosphere />
       {patches.map((p) => {
         const map = tex[p.image];
         return map ? (
-          <TerrainPatch key={p.id} patch={p} map={map} holes={holes.get(p.id) ?? []} />
+          <TerrainPatch
+            key={p.id}
+            patch={p}
+            map={map}
+            holes={holes.get(p.id) ?? []}
+            theme={theme}
+          />
         ) : null;
       })}
       <Routes paths={paths} c={c} />

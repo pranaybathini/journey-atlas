@@ -6,6 +6,7 @@ export const R = EARTH_KM;
 export const SUN = new THREE.Vector3(-0.35, 0.75, 0.6).normalize();
 export const ROUTE = new THREE.Color("#5ef2d6");
 export const HAZE = new THREE.Color("#9fb8d4");
+export const HAZE_DAY = new THREE.Color("#cfe6f8");
 
 const D2R = Math.PI / 180;
 
@@ -23,10 +24,10 @@ export function innerRect(q: Patch): THREE.Vector4 {
   return new THREE.Vector4(q.west + dx, q.south + dy, q.east - dx, q.north - dy);
 }
 
-/** Up to four cut-outs, one per finer patch that sits on `parent` (`undefined` for the roots). */
+/** Up to eight cut-outs, one per finer patch that sits on `parent` (`undefined` for the roots). */
 export function holesFor(patches: readonly Patch[], parent: string | undefined): THREE.Vector4[] {
   return patches
     .filter((q) => q.parent === parent)
-    .slice(0, 4)
+    .slice(0, 8)
     .map(innerRect);
 }

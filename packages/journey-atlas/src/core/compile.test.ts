@@ -209,6 +209,39 @@ describe("compileJourney: views", () => {
     expect(j.views[0]).toEqual({ lat: 14, lon: 0, range: 21000, tilt: 0 });
   });
 
+  const fitOf = (stops: Record<string, { label: string; lat: number; lon: number }>) => {
+    const ids = Object.keys(stops);
+    return compileJourney({
+      ...doc(ids.map((id, i) => chapter(id, "walk", i === 0 ? "fit" : "world"))),
+      stops,
+    }).views[0];
+  };
+
+  it("'fit' centres on the stops and backs off just far enough to show them all", () => {
+    const v = fitOf({
+      aa: { label: "A", lat: 10, lon: 10 },
+      bb: { label: "B", lat: 10.1, lon: 10.2 },
+    });
+    expect(v?.lat).toBeCloseTo(10.05, 1);
+    expect(v?.lon).toBeCloseTo(10.1, 1);
+    // two places 25 km apart: close in, never the whole Earth
+    expect(v?.range).toBeGreaterThanOrEqual(400);
+    expect(v?.range).toBeLessThan(2000);
+  });
+
+  it("'fit' is wider for a journey that spans more ground, and falls back to the world", () => {
+    const at = (lon: number) => ({
+      aa: { label: "A", lat: 0, lon: 0 },
+      bb: { label: "B", lat: 0, lon },
+    });
+    const small = fitOf(at(2))?.range ?? 0;
+    const medium = fitOf(at(20))?.range ?? 0;
+    const large = fitOf(at(100))?.range ?? 0;
+    expect(medium).toBeGreaterThan(small);
+    expect(large).toBeGreaterThan(medium);
+    expect(fitOf(at(179))?.range).toBe(WORLD_RANGE);
+  });
+
   it("normalizeLon maps into [-180, 180)", () => {
     expect(normalizeLon(180)).toBe(-180);
     expect(normalizeLon(-180)).toBe(-180);
