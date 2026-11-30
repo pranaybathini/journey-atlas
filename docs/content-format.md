@@ -44,6 +44,9 @@ Scrolling moves through the chapters, one screen each. The camera flies between 
 ### `view`
 
 - `"world"`: the whole Earth, turned to face the first stop.
+- `"fit"`: centred on all your stops, backed off just far enough to show every one. Use it for the
+  overview of a journey that stays in one country or region; `"world"` would show it as a few
+  pixels. Falls back to the whole Earth when the stops are too far apart to share one face of it.
 - `{ "lat", "lon", "range", "tilt" }`: an explicit camera. `range` is kilometres from the ground and
   `tilt` is degrees from straight down (0..90).
 - `{ "stop", "range", "tilt", "offset"? }`: centred on a stop. `offset: { toward, fraction }` slides the
@@ -99,7 +102,7 @@ Icon names: `house`, `school`, `graduation-cap`, `building-2`, `notebook-pen`, `
 
 ## The overview chapter
 
-End with a chapter whose `mode` is `overview` and `view` is `"world"` to show the whole journey. The
+End with a chapter whose `mode` is `overview` and `view` is `"fit"` (or `"world"` for a journey around the globe) to show the whole journey. The
 button before it reads **Overview**. If some stop would be over the horizon on the 3D globe, the
 page shows the flat map for that chapter, so every stop and route is on screen.
 

@@ -5,7 +5,7 @@ const next = (page: import("@playwright/test").Page) =>
   page.getByRole("button", { name: /^(Show me|Next|Overview)/ });
 const scrollY = (page: import("@playwright/test").Page) => page.evaluate(() => window.scrollY);
 
-test("1. intro: the narrator types, shows its sprite, then dives to the first place by itself", async ({
+test("1. intro: the narrator types, shows its sprite, and waits for the reader", async ({
   page,
 }) => {
   const errors = watchErrors(page);
@@ -14,9 +14,10 @@ test("1. intro: the narrator types, shows its sprite, then dives to the first pl
   await waitTyped(page, 0);
   const sprite = page.locator("[data-narrator-character] span").first();
   await expect(sprite).toHaveCSS("background-image", /spritesheet/);
-  await test.step("auto-dive to chapter 1", async () => {
-    await expect.poll(() => scrollY(page), { timeout: 25_000 }).toBeGreaterThan(100);
-    await expect(card(page)).toContainText(content.chapters[1]?.title ?? "", { timeout: 15_000 });
+  await test.step("nothing moves by itself", async () => {
+    await page.waitForTimeout(6_000);
+    expect(await scrollY(page)).toBeLessThan(5);
+    await expect(card(page)).toContainText(content.chapters[0]?.title ?? "");
   });
   expect(errors()).toEqual([]);
 });
@@ -43,7 +44,24 @@ test("2. Next walks through every chapter; the last one shows the links and Repl
   });
 });
 
-test("3. the chapter dots jump straight to a chapter", async ({ page }) => {
+test("3. the arrow keys and the Previous button move one chapter at a time", async ({ page }) => {
+  await page.goto("/?renderer=3d");
+  await expect(card(page)).toContainText(content.chapters[0]?.title ?? "");
+  await expect(page.getByRole("button", { name: /^Previous chapter/ })).toBeDisabled();
+  await page.keyboard.press("ArrowRight");
+  await expect(card(page)).toContainText(content.chapters[1]?.title ?? "", { timeout: 15_000 });
+  await expect(page.getByRole("status")).toHaveText(`2 / ${content.chapters.length}`);
+  await page.keyboard.press("ArrowRight");
+  await expect(card(page)).toContainText(content.chapters[2]?.title ?? "", { timeout: 15_000 });
+  await page.keyboard.press("ArrowLeft");
+  await expect(card(page)).toContainText(content.chapters[1]?.title ?? "", { timeout: 15_000 });
+  await page.getByRole("button", { name: /^Previous chapter/ }).click();
+  await expect(card(page)).toContainText(content.chapters[0]?.title ?? "", { timeout: 15_000 });
+});
+
+test("3b. the chapter dots jump straight to a chapter and mark the current one", async ({
+  page,
+}) => {
   await page.goto("/?renderer=3d");
   await page.getByRole("button", { name: /^Chapter 5:/ }).click();
   await expect(card(page)).toContainText(content.chapters[4]?.title ?? "", { timeout: 15_000 });
@@ -55,13 +73,14 @@ test("3. the chapter dots jump straight to a chapter", async ({ page }) => {
 
 test("4. the reader taking over (wheel) stops a glide", async ({ page }) => {
   await page.goto("/?renderer=3d");
-  await page.getByRole("button", { name: /^Chapter 6:/ }).click();
-  await expect.poll(() => scrollY(page)).toBeGreaterThan(200);
+  const h = (await page.viewportSize())?.height ?? 800;
+  await next(page).click();
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(50);
   await page.evaluate(() => window.dispatchEvent(new WheelEvent("wheel")));
   const stopped = await scrollY(page);
   await page.waitForTimeout(1200);
   expect(Math.abs((await scrollY(page)) - stopped)).toBeLessThan(5);
-  expect(stopped).toBeLessThan(5 * 800 - 50);
+  expect(stopped).toBeLessThan(h - 20);
 });
 
 test("5. the photo opens in a dialog with its credit, and closes with the button and with Escape", async ({

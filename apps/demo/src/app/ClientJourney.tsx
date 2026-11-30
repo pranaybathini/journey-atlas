@@ -1,5 +1,6 @@
 "use client";
 
+import type { Theme } from "journey-atlas/react";
 import { Journey } from "journey-atlas/react";
 import { spriteBuddyNarrator } from "journey-atlas/sprite-buddy";
 import { useMemo } from "react";
@@ -21,24 +22,45 @@ type Props = {
   renderer?: "auto" | "3d" | "flat" | undefined;
   /** Close-up satellite imagery and elevation around each stop. Off with `?terrain=0`. */
   terrain?: boolean | undefined;
+  /** `day` (default) or `night`; the page has no switch, so try `?theme=night`. */
+  theme?: Theme | undefined;
+  /** Where this journey's baked terrain is. Default: the main demo's. */
+  terrainUrl?: string | undefined;
+  /** The pet list the narrator draws from. Default: the shared pets. */
+  petsUrl?: string | undefined;
+  /** Hide the link to the pet chooser (examples use a fixed pet). */
+  fixedPet?: boolean | undefined;
 };
 
-export default function ClientJourney({ content, renderer, terrain }: Props) {
-  const narrator = useMemo(() => spriteBuddyNarrator("/pets/index.json"), []);
+export default function ClientJourney({
+  content,
+  renderer,
+  terrain,
+  theme,
+  terrainUrl,
+  petsUrl = "/pets/index.json",
+  fixedPet,
+}: Props) {
+  const narrator = useMemo(() => spriteBuddyNarrator(petsUrl), [petsUrl]);
+  const assets =
+    terrain === false ? flatEarth : { ...detailed, terrain: terrainUrl ?? detailed.terrain };
   return (
     <>
       <Journey
         content={content}
-        assets={terrain === false ? flatEarth : detailed}
+        assets={assets}
         narrator={narrator}
+        {...(theme ? { theme } : {})}
         {...(renderer ? { renderer } : {})}
       />
-      <a
-        href="/pets"
-        className="fixed top-3 right-3 z-30 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 hover:bg-black/80"
-      >
-        Change guide
-      </a>
+      {!fixedPet && (
+        <a
+          href="/pets"
+          className="fixed top-3 right-3 z-30 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 hover:bg-black/80"
+        >
+          Change guide
+        </a>
+      )}
     </>
   );
 }

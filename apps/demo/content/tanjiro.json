@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "title": "Tanjiro's Journey",
+    "subtitle": "From a snowy mountain home to the demon slayers, one step at a time.",
+    "links": [{ "label": "Sprite Buddy", "url": "https://github.com/pranaybathini/sprite-buddy" }]
+  },
+  "stops": {
+    "kumotori": {
+      "label": "Mt. Kumotori",
+      "short": "Kumotori",
+      "lat": 35.855,
+      "lon": 138.945,
+      "icon": "mountain"
+    },
+    "asakusa": { "label": "Asakusa", "lat": 35.714, "lon": 139.797, "icon": "building-2" },
+    "fuji": {
+      "label": "Mt. Fuji",
+      "lat": 35.361,
+      "lon": 138.727,
+      "icon": "mountain",
+      "labelSide": "left"
+    },
+    "kyoto": {
+      "label": "Kyoto",
+      "lat": 35.012,
+      "lon": 135.768,
+      "icon": "map-pin",
+      "labelSide": "left"
+    },
+    "hiroshima": {
+      "label": "Hiroshima",
+      "lat": 34.385,
+      "lon": 132.455,
+      "icon": "map-pin",
+      "labelSide": "left"
+    }
+  },
+  "chapters": [
+    {
+      "mode": "intro",
+      "when": "Taisho era",
+      "title": "A quiet mountain home",
+      "where": "Mt. Kumotori",
+      "stop": "kumotori",
+      "view": { "stop": "kumotori", "range": 60, "tilt": 55 },
+      "lines": [
+        "I sold charcoal on the mountain with my family.",
+        "Then everything changed in one night."
+      ],
+      "poses": ["wave", "idle"]
+    },
+    {
+      "mode": "train",
+      "when": "Winter",
+      "title": "Down to the city",
+      "where": "Asakusa",
+      "stop": "asakusa",
+      "distance": "about 75 km",
+      "tools": ["haori", "charcoal basket"],
+      "view": { "stop": "asakusa", "range": 40, "tilt": 50 },
+      "lines": [
+        "I carried Nezuko down the mountain.",
+        "The city smelled of something far worse than smoke."
+      ],
+      "poses": ["point", "idle"]
+    },
+    {
+      "mode": "walk",
+      "when": "Training",
+      "title": "Mountain of trials",
+      "where": "Mt. Fuji",
+      "stop": "fuji",
+      "view": { "stop": "fuji", "range": 80, "tilt": 55 },
+      "lines": [
+        "Master Urokodaki taught me Water Breathing.",
+        "Every dawn, one more step up the mountain."
+      ],
+      "poses": ["yes", "dance"]
+    },
+    {
+      "mode": "train",
+      "when": "Spring",
+      "title": "The long ride west",
+      "where": "Kyoto",
+      "stop": "kyoto",
+      "view": { "stop": "kyoto", "range": 120, "tilt": 45 },
+      "lines": [
+        "The corps sent me west on a new mission.",
+        "I kept my sword close and my sister closer."
+      ],
+      "poses": ["thumbsUp", "idle"]
+    },
+    {
+      "mode": "flight",
+      "when": "Summer",
+      "title": "The last stop",
+      "where": "Hiroshima",
+      "stop": "hiroshima",
+      "view": { "stop": "hiroshima", "range": 150, "tilt": 40 },
+      "lines": ["I will keep going until Nezuko is human again.", "Thank you for walking with me."],
+      "poses": ["thumbsUp", "wave"]
+    },
+    {
+      "mode": "overview",
+      "when": "Always",
+      "title": "The whole road",
+      "where": "Japan",
+      "view": "fit",
+      "lines": ["Every step led here."],
+      "poses": ["wave"]
+    }
+  ]
+}

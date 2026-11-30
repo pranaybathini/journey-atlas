@@ -13,3 +13,8 @@ test-results
 next-env.d.ts
 playwright-report
 .playwright-mcp
+
+# Tanjiro example: a licensed character, and ~9 MB of baked imagery (see apps/demo/EXAMPLES.md)
+apps/demo/public/pets/tanjiro/
+apps/demo/public/pets/tanjiro-example/
+apps/demo/public/journey/tanjiro/

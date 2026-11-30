@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { card, content, scrollToChapter, stopIds, watchErrors } from "./helpers";
 
@@ -30,4 +31,17 @@ test.describe("reduced motion", () => {
     await expect(page.locator("section")).toHaveCount(content.chapters.length);
     await scrollToChapter(page, 3);
   });
+});
+
+// the pet is a local, uncommitted file (see EXAMPLES.md)
+const hasTanjiro = existsSync(new URL("../public/pets/tanjiro/pet.json", import.meta.url));
+
+test("the Tanjiro example renders its story and a pin per stop", async ({ page }) => {
+  test.skip(!hasTanjiro, "the Tanjiro pet is not in this checkout");
+  const errors = watchErrors(page);
+  await page.goto("/tanjiro?renderer=flat");
+  await expect(page.locator("h1")).toHaveText("Tanjiro's Journey");
+  await expect(page.locator("[data-stop]")).toHaveCount(5);
+  await expect(page.getByRole("status")).toHaveText("1 / 6");
+  expect(errors()).toEqual([]);
 });

@@ -38,8 +38,8 @@ export async function settle(page: Page, timeoutMs = 30_000) {
   await page.evaluate(
     () =>
       new Promise<void>((resolve) => {
-        const w = window as unknown as { __pins?: string };
-        delete w.__pins;
+        const w = window as unknown as { __pins?: string | undefined };
+        w.__pins = undefined;
         let frames = 5;
         const tick = () => (--frames > 0 ? requestAnimationFrame(tick) : resolve());
         requestAnimationFrame(tick);
