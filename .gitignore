@@ -18,3 +18,7 @@ playwright-report
 apps/demo/public/pets/tanjiro/
 apps/demo/public/pets/tanjiro-example/
 apps/demo/public/journey/tanjiro/
+
+# internal working notes
+PLAN.md
+docs/superpowers/

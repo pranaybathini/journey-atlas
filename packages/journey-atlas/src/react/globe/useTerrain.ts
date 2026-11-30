@@ -16,7 +16,10 @@ export function useTerrain(url: string | undefined): TerrainState {
     if (url === undefined) return;
     let live = true;
     fetch(url)
-      .then((r) => r.json() as Promise<{ patches: PatchData[] }>)
+      .then((r) => {
+        if (!r.ok) throw new Error(`terrain request failed: ${r.status}`);
+        return r.json() as Promise<{ patches: PatchData[] }>;
+      })
       .then((doc) => {
         if (live) setState({ url, value: { ready: true, patches: decodePatches(doc.patches) } });
       })

@@ -1,0 +1,35 @@
+name: Release
+
+# Push a tag like v0.1.0 (it must match packages/journey-atlas/package.json) to publish.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Tag matches package version
+        run: test "v$(node -p "require('./packages/journey-atlas/package.json').version")" = "$GITHUB_REF_NAME"
+      - run: pnpm --filter journey-atlas build
+      - run: pnpm typecheck && pnpm lint && pnpm test
+      - run: pnpm check:pack && pnpm check:consumer
+      - name: Publish
+        working-directory: packages/journey-atlas
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

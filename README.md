@@ -10,7 +10,7 @@ chapters; a narrator talks through them while the camera flies from place to pla
 - **Accessible.** The whole story is in the page as text for screen readers and search engines; reduced motion cuts instead of flying; browsers without WebGL get a 2D map.
 - **Light by default.** The heavy parts (three.js globe, 2D map land data, 360 photo viewer) are lazy chunks. The root entry has no React or three.
 
-> Status: in development, not yet published to npm. Until it is, build a tarball from this repo (`pnpm install && pnpm build && pnpm --filter journey-atlas pack`) and install that file.
+> Status: 0.1, early. ESM only, Node 20 or newer. See the [changelog](CHANGELOG.md).
 
 ## Quickstart
 

@@ -25,11 +25,22 @@ describe("useTerrain", () => {
       n: 2,
       heights,
     };
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ patches: [patch] }) }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ patches: [patch] }) }),
+    );
     const { result } = renderHook(() => useTerrain("/terrain.json"));
     expect(result.current.ready).toBe(false);
     await waitFor(() => expect(result.current.ready).toBe(true));
     expect(result.current.patches.map((p) => p.id)).toEqual(["a"]);
+  });
+
+  it("falls back to a bare globe on an HTTP error, without reading the body", async () => {
+    const json = vi.fn();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404, json }));
+    const { result } = renderHook(() => useTerrain("/terrain.json"));
+    await waitFor(() => expect(result.current).toEqual({ ready: true, patches: [] }));
+    expect(json).not.toHaveBeenCalled();
   });
 
   it("falls back to a bare globe when the fetch fails", async () => {

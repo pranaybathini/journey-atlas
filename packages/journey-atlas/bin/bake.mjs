@@ -29,8 +29,10 @@ async function get(url, what) {
       const type = res.headers.get("content-type") ?? "";
       if (res.ok && type.startsWith("image/")) return Buffer.from(await res.arrayBuffer());
       if (attempt === 3) throw new Error(`${res.status} ${type}`);
+      await new Promise((r) => setTimeout(r, attempt * 1500));
     } catch (e) {
       if (attempt === 3) throw new Error(`could not fetch ${what}: ${e.message}`);
+      await new Promise((r) => setTimeout(r, attempt * 1500));
     }
   }
 }
