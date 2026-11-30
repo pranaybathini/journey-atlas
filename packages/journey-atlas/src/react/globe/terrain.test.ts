@@ -4,9 +4,11 @@ import {
   EXAG,
   type PatchData,
   decodePatch,
+  decodePatches,
   detailFade,
   orderPatches,
   surfaceRadius,
+  usablePatches,
 } from "./terrain";
 
 const box = { west: 10, east: 20, south: 10, north: 20 };
@@ -100,5 +102,32 @@ describe("detailFade", () => {
   });
   it("lets go of close-up levels before regional ones", () => {
     expect(detailFade(1, 1500)).toBeLessThan(detailFade(0, 1500));
+  });
+});
+
+describe("usablePatches", () => {
+  const mk = (id: string, parent?: string): PatchData => ({
+    id,
+    ...(parent ? { parent } : {}),
+    image: `/${id}.webp`,
+    west: 0,
+    east: 1,
+    north: 1,
+    south: 0,
+    n: 2,
+    heights: btoa(String.fromCharCode(0, 0, 0, 0, 0, 0, 0, 0)),
+  });
+  const patches = decodePatches([mk("region"), mk("city", "region"), mk("close", "city")]);
+
+  it("keeps every level on a big screen", () => {
+    expect(usablePatches(patches, false).map((p) => p.id)).toEqual(["region", "city", "close"]);
+  });
+
+  it("drops the closest level on a phone, leaving no hole behind", () => {
+    const kept = usablePatches(patches, true);
+    expect(kept.map((p) => p.id)).toEqual(["region", "city"]);
+    expect(kept.every((p) => p.parent === undefined || kept.some((q) => q.id === p.parent))).toBe(
+      true,
+    );
   });
 });

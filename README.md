@@ -39,6 +39,8 @@ export default function Page() {
 }
 ```
 
+The library draws the globe and story, not your `<head>`: set the page `<title>` and description yourself (see [SEO](#seo)).
+
 `init` copies a NASA Blue Marble texture to `public/journey/earth.webp` (public domain). Nothing moves
 until the reader asks: the story opens on its first chapter, and the arrow buttons, the left and
 right arrow keys, or scrolling move through it.

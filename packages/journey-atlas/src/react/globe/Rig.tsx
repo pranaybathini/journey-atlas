@@ -4,6 +4,7 @@ import { type RefObject, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { type View, activeLeg, formatKm, latLon, legT, pointAt, viewAt } from "../../core";
 import { useJourney } from "../useJourney";
+import { type LabelBox, layoutLabels } from "./labelLayout";
 import type { LegPath } from "./legs";
 import { type Patch, surfaceRadius } from "./terrain";
 import { R, dir } from "./three";
@@ -28,6 +29,10 @@ const _p = new THREE.Vector3();
 export type LabelMap = RefObject<Map<string, HTMLElement>>;
 
 /** Drives the camera from the chapter position `c` and places the DOM labels over the canvas each frame. */
+/** Pill sizes by element, so layout does not measure the DOM every frame. */
+const measured = new WeakMap<HTMLElement, { at: number; w: number; h: number }>();
+const GAP_PX = 18;
+
 export function Rig({
   c,
   labels,
@@ -142,31 +147,65 @@ export function Rig({
     const map = labels.current;
     if (!map) return;
     const range = view.range;
-    const place = (key: string, world: THREE.Vector3 | undefined, show: boolean) => {
+    const place = (
+      key: string,
+      world: THREE.Vector3 | undefined,
+      show: boolean,
+    ): { x: number; y: number } | null => {
       const el = map.get(key);
-      if (!el) return;
+      if (!el) return null;
       if (!world || !show || range > LABELS_MAX_RANGE) {
         el.style.visibility = "hidden";
-        return;
+        return null;
       }
       // hidden behind the horizon
       if (_p.copy(cam.position).sub(world).dot(world) < 0) {
         el.style.visibility = "hidden";
-        return;
+        return null;
       }
       _p.copy(world).project(cam);
       if (_p.z > 1 || Math.abs(_p.x) > 1.1 || Math.abs(_p.y) > 1.1) {
         el.style.visibility = "hidden";
-        return;
+        return null;
       }
       const x = (_p.x * 0.5 + 0.5) * size.width;
       const y = (-_p.y * 0.5 + 0.5) * size.height;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       el.style.visibility = "visible";
+      return { x, y };
     };
 
-    for (const [key, world] of anchors)
-      place(key, world, key.startsWith("stop:") || range < AREA_MAX_RANGE);
+    const boxes: LabelBox[] = [];
+    for (const [key, world] of anchors) {
+      const at = place(key, world, key.startsWith("stop:") || range < AREA_MAX_RANGE);
+      if (!at || !key.startsWith("stop:")) continue;
+      const pill = map.get(key)?.querySelector<HTMLElement>("[data-label]");
+      if (!pill) continue;
+      // pill sizes only change with the window, so measure each once per width
+      let m = measured.get(pill);
+      if (!m || m.at !== size.width) {
+        m = { at: size.width, w: pill.offsetWidth, h: pill.offsetHeight };
+        measured.set(pill, m);
+      }
+      boxes.push({
+        id: key,
+        x: at.x,
+        y: at.y,
+        w: m.w,
+        h: m.h,
+        side: pill.dataset.side === "left" ? "left" : "right",
+      });
+    }
+    // names never cover each other or another pin: flip to the other side, or hide as a last resort
+    const layout = layoutLabels(boxes);
+    for (const b of boxes) {
+      const pill = map.get(b.id)?.querySelector<HTMLElement>("[data-label]");
+      const l = layout.get(b.id);
+      if (!pill || !l) continue;
+      pill.style.left = l.side === "left" ? "auto" : `${GAP_PX}px`;
+      pill.style.right = l.side === "left" ? `${GAP_PX}px` : "auto";
+      pill.style.visibility = l.hidden ? "hidden" : "visible";
+    }
     place("traveller", head ?? undefined, head !== null);
     const odo = map.get("odometer");
     if (odo && leg) {

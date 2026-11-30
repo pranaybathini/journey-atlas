@@ -55,7 +55,14 @@ export function JourneyGlobe({ c, compact, assets, theme = "day", onReady }: Jou
         <PerformanceMonitor onDecline={() => setDpr([1, 1])} />
         <JourneyContext.Provider value={journey}>
           <Suspense fallback={null}>
-            <GlobeScene c={c} labels={labels} assets={assets} theme={theme} onReady={onFirst} />
+            <GlobeScene
+              c={c}
+              labels={labels}
+              assets={assets}
+              theme={theme}
+              compact={compact}
+              onReady={onFirst}
+            />
           </Suspense>
         </JourneyContext.Provider>
       </Canvas>

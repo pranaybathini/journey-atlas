@@ -11,7 +11,7 @@ import { Routes } from "./Routes";
 import { Stars } from "./Stars";
 import { TerrainPatch } from "./TerrainPatch";
 import { buildLegPaths } from "./legs";
-import { surfaceRadius } from "./terrain";
+import { surfaceRadius, usablePatches } from "./terrain";
 import { useTextures } from "./textures";
 import { holesFor } from "./three";
 import type { Assets } from "./types";
@@ -22,14 +22,18 @@ export type SceneProps = {
   labels: LabelMap;
   assets: Assets;
   theme: Theme;
+  compact?: boolean;
   onReady?: (() => void) | undefined;
 };
 
 /** Composition only: loads terrain and textures, builds route geometry once, and lays the layers out. */
-export function GlobeScene({ c, labels, assets, theme, onReady }: SceneProps) {
+export function GlobeScene({ c, labels, assets, theme, compact = false, onReady }: SceneProps) {
   const journey = useJourney();
   const terrain = useTerrain(assets.terrain);
-  const patches = terrain.patches;
+  const patches = useMemo(
+    () => usablePatches(terrain.patches, compact),
+    [terrain.patches, compact],
+  );
   // chosen once: swapping textures when a window is resized would reload everything
   const maxTexture = useThree((s) => s.gl.capabilities.maxTextureSize);
   const [wide] = useState(() => window.innerWidth >= 768);

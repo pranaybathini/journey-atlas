@@ -122,6 +122,15 @@ export function surfaceRadius(patches: readonly Patch[], lat: number, lon: numbe
   return EARTH_KM + (bestHeight * EXAG) / 1000 + best.lift;
 }
 
+/**
+ * The patches a device should draw. A phone skips the third, closest level: those textures are
+ * the biggest (up to 3072 px each) and graphics memory on a phone is what runs out first. Its
+ * parents still cover the area, so the globe stays sharp, just a little less so at the closest range.
+ */
+export function usablePatches(patches: readonly Patch[], compact: boolean): Patch[] {
+  return compact ? patches.filter((p) => p.level < 2) : [...patches];
+}
+
 /** Camera altitudes (km) between which each level fades from fully drawn to gone. */
 const FADE = [
   [1800, 3800],

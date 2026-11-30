@@ -3,7 +3,12 @@
   "profile": {
     "title": "Tanjiro's Journey",
     "subtitle": "From a snowy mountain home to the demon slayers, one step at a time.",
-    "links": [{ "label": "Sprite Buddy", "url": "https://github.com/pranaybathini/sprite-buddy" }]
+    "links": [
+      {
+        "label": "Sprite Buddy",
+        "url": "https://github.com/pranaybathini/sprite-buddy"
+      }
+    ]
   },
   "stops": {
     "kumotori": {
@@ -11,9 +16,15 @@
       "short": "Kumotori",
       "lat": 35.855,
       "lon": 138.945,
-      "icon": "mountain"
+      "icon": "mountain",
+      "labelSide": "left"
     },
-    "asakusa": { "label": "Asakusa", "lat": 35.714, "lon": 139.797, "icon": "building-2" },
+    "asakusa": {
+      "label": "Asakusa",
+      "lat": 35.714,
+      "lon": 139.797,
+      "icon": "building-2"
+    },
     "fuji": {
       "label": "Mt. Fuji",
       "lat": 35.361,
@@ -43,7 +54,11 @@
       "title": "A quiet mountain home",
       "where": "Mt. Kumotori",
       "stop": "kumotori",
-      "view": { "stop": "kumotori", "range": 60, "tilt": 55 },
+      "view": {
+        "stop": "kumotori",
+        "range": 60,
+        "tilt": 55
+      },
       "lines": [
         "I sold charcoal on the mountain with my family.",
         "Then everything changed in one night."
@@ -58,7 +73,11 @@
       "stop": "asakusa",
       "distance": "about 75 km",
       "tools": ["haori", "charcoal basket"],
-      "view": { "stop": "asakusa", "range": 40, "tilt": 50 },
+      "view": {
+        "stop": "asakusa",
+        "range": 40,
+        "tilt": 50
+      },
       "lines": [
         "I carried Nezuko down the mountain.",
         "The city smelled of something far worse than smoke."
@@ -71,7 +90,11 @@
       "title": "Mountain of trials",
       "where": "Mt. Fuji",
       "stop": "fuji",
-      "view": { "stop": "fuji", "range": 80, "tilt": 55 },
+      "view": {
+        "stop": "fuji",
+        "range": 80,
+        "tilt": 55
+      },
       "lines": [
         "Master Urokodaki taught me Water Breathing.",
         "Every dawn, one more step up the mountain."
@@ -84,7 +107,11 @@
       "title": "The long ride west",
       "where": "Kyoto",
       "stop": "kyoto",
-      "view": { "stop": "kyoto", "range": 120, "tilt": 45 },
+      "view": {
+        "stop": "kyoto",
+        "range": 120,
+        "tilt": 45
+      },
       "lines": [
         "The corps sent me west on a new mission.",
         "I kept my sword close and my sister closer."
@@ -97,7 +124,11 @@
       "title": "The last stop",
       "where": "Hiroshima",
       "stop": "hiroshima",
-      "view": { "stop": "hiroshima", "range": 150, "tilt": 40 },
+      "view": {
+        "stop": "hiroshima",
+        "range": 150,
+        "tilt": 40
+      },
       "lines": ["I will keep going until Nezuko is human again.", "Thank you for walking with me."],
       "poses": ["thumbsUp", "wave"]
     },

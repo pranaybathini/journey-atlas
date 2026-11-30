@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { card, content, scrollToChapter, stopIds, watchErrors } from "./helpers";
 
@@ -34,7 +35,7 @@ test.describe("reduced motion", () => {
 });
 
 // the pet is a local, uncommitted file (see EXAMPLES.md)
-const hasTanjiro = existsSync(new URL("../public/pets/tanjiro/pet.json", import.meta.url));
+const hasTanjiro = existsSync(join(__dirname, "../public/pets/tanjiro/pet.json"));
 
 test("the Tanjiro example renders its story and a pin per stop", async ({ page }) => {
   test.skip(!hasTanjiro, "the Tanjiro pet is not in this checkout");

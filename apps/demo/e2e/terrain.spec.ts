@@ -19,18 +19,19 @@ test("14. with terrain: patches load in order and the globe shows relief at Marr
   page.on("request", (r) => requests.push(new URL(r.url()).pathname));
   await page.goto("/?renderer=3d&terrain=1");
   await expect(page.locator("canvas").first()).toBeVisible();
+  // patches load one after another, so wait for the last one we compare
   await expect
-    .poll(() => requests.filter((p) => p.includes("terrain")).length, { timeout: 20_000 })
-    .toBeGreaterThanOrEqual(3);
+    .poll(() => requests.some((p) => p.includes("/journey/terrain-marrakesh.webp")), {
+      timeout: 60_000,
+    })
+    .toBe(true);
   const order = requests.filter((p) =>
-    /terrain-(atlantic|marrakesh)\.webp|earth(-8k)?\.webp/.test(p),
+    /\/journey\/(terrain-(atlantic|marrakesh)|earth(-8k)?)\.webp/.test(p),
   );
-  expect(order.findIndex((p) => p.includes("earth"))).toBeLessThan(
-    order.findIndex((p) => p.includes("terrain-atlantic")),
-  );
-  expect(order.findIndex((p) => p.includes("terrain-atlantic"))).toBeLessThan(
-    order.findIndex((p) => p.includes("terrain-marrakesh")),
-  );
+  const at = (name: string) => order.findIndex((p) => p.includes(name));
+  expect(at("earth")).toBeGreaterThanOrEqual(0);
+  expect(at("earth")).toBeLessThan(at("terrain-atlantic"));
+  expect(at("terrain-atlantic")).toBeLessThan(at("terrain-marrakesh"));
   await scrollToChapter(page, 2);
   await settle(page);
   await page.waitForTimeout(2500); // patch textures finish decoding

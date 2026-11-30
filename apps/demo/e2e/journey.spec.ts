@@ -9,7 +9,8 @@ test("1. intro: the narrator types, shows its sprite, and waits for the reader",
   page,
 }) => {
   const errors = watchErrors(page);
-  await page.goto("/?renderer=3d");
+  // no close-up imagery here: decoding it starves the typewriter on a software-GL machine
+  await page.goto("/?renderer=3d&terrain=0");
   await expect(card(page)).toContainText(content.chapters[0]?.title ?? "");
   await waitTyped(page, 0);
   const sprite = page.locator("[data-narrator-character] span").first();
