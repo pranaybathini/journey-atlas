@@ -4,7 +4,7 @@ import { type Journey, glideSeconds } from "../../core";
  * Seconds the opening dive from the whole-Earth view to the first place takes. The generic glide
  * time is far too short for it (it covers the largest change of scale in the story).
  */
-export const DIVE_SECONDS = 3.6;
+export const DIVE_SECONDS = 5;
 
 /** Seconds a flight over the leg from chapter `leg` to the next should take. */
 export function legSeconds(journey: Journey, leg: number): number {

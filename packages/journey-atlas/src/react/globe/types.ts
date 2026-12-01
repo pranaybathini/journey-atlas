@@ -11,4 +11,10 @@ export type Assets = {
   terrain?: string;
   /** Credit line for the imagery, shown in a corner when given. */
   attribution?: string;
+  /**
+   * Set `false` to hide the credit line on the globe. Only do this when you credit the imagery
+   * somewhere else on your page: Sentinel-2 cloudless by EOX (CC BY 4.0) requires a visible credit.
+   * Default `true`.
+   */
+  showAttribution?: boolean;
 };

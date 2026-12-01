@@ -72,7 +72,7 @@ test.describe("phone flick", () => {
           const tick = () => {
             const r = pin?.getBoundingClientRect();
             out.push({ t: performance.now() - start, x: r?.x ?? 0, y: r?.y ?? 0 });
-            if (performance.now() - start < 22_000) requestAnimationFrame(tick);
+            if (performance.now() - start < 45_000) requestAnimationFrame(tick);
             else resolve(out);
           };
           requestAnimationFrame(tick);
@@ -87,7 +87,7 @@ test.describe("phone flick", () => {
 
     // still flying after 3 s (a blink would be over in well under one), and settled by the end
     expect(moved(g(3), g(3.5))).toBeGreaterThan(2);
-    expect(moved(g(20), g(22))).toBeLessThan(1);
+    expect(moved(g(42), g(45))).toBeLessThan(1);
 
     // smooth, not stuttery: speed never changes abruptly from one frame to the next
     const speeds: number[] = [];

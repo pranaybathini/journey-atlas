@@ -204,20 +204,20 @@ describe("glideSeconds", () => {
         if (!va || !vb) throw new Error("missing view");
         S += planFlight(va, vb).S;
       }
-      const want = Math.min(4.2, Math.max(1.2, 1.1 + 0.3 * S));
+      const want = Math.min(6.5, Math.max(2, 1.8 + 0.5 * S));
       expect(glideSeconds(j, a, b)).toBeCloseTo(want, 9);
       expect(glideSeconds(j, b, a)).toBe(glideSeconds(j, a, b));
     }
   });
 
-  it("stays within [1.2, 4.2]", () => {
-    expect(glideSeconds(j, 0, 0)).toBe(1.2);
-    expect(glideSeconds(j, 0, j.count - 1)).toBeLessThanOrEqual(4.2);
+  it("stays within [2, 6.5]", () => {
+    expect(glideSeconds(j, 0, 0)).toBe(2);
+    expect(glideSeconds(j, 0, j.count - 1)).toBeLessThanOrEqual(6.5);
   });
 });
 
 describe("edge journeys", () => {
-  it("single chapter: one view for any c, no legs, glide 1.2 s", () => {
+  it("single chapter: one view for any c, no legs, glide 2 s", () => {
     const j = compileJourney(doc([chapter("aa", "home", at("aa", 900, 10))]));
     const only = { lat: 10, lon: 10, range: 900, tilt: 10 };
     expect(viewAt(j, 0)).toEqual(only);
@@ -225,7 +225,7 @@ describe("edge journeys", () => {
     expect(viewAt(j, -2)).toEqual(only);
     expect(j.legs).toHaveLength(0);
     expect(j.segments).toHaveLength(0);
-    expect(glideSeconds(j, 0, 0)).toBe(1.2);
+    expect(glideSeconds(j, 0, 0)).toBe(2);
   });
 
   it("two chapters at identical coordinates give finite legT and glideSeconds", () => {
@@ -239,6 +239,6 @@ describe("edge journeys", () => {
       const v = viewAt(j, c);
       expect(Number.isFinite(v.lat + v.lon + v.range + v.tilt)).toBe(true);
     }
-    expect(glideSeconds(j, 0, 1)).toBe(1.2);
+    expect(glideSeconds(j, 0, 1)).toBe(2);
   });
 });

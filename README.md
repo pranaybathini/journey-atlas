@@ -124,7 +124,7 @@ writes the pictures into `public/journey/` and prints the lines to paste:
 
 - Run it again whenever you add a stop. Existing files are kept; add `--force` to redo them.
 - `--no-earth` skips the world pictures; `--out` and `--public-path` change where files go.
-- **Keep the `attribution` text on your page.** The imagery is Sentinel-2 cloudless by EOX (CC BY 4.0).
+- **Keep the credit on your page.** The imagery is Sentinel-2 cloudless by EOX (CC BY 4.0), which requires a visible credit. The globe shows the `attribution` text in a corner. To hide that corner text, set `showAttribution: false` in `assets`, but then put the same credit somewhere else on your page, such as your footer.
 - A baked set is a few MB per journey. Close-ups load only when needed, so the first page load stays light.
 
 ## Try the demo app

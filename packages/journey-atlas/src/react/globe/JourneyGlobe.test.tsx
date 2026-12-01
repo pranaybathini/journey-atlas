@@ -79,4 +79,9 @@ describe("JourneyGlobe", () => {
     );
     expect(container.textContent).not.toContain("Imagery");
   });
+
+  it("hides the attribution when showAttribution is false", () => {
+    const { container } = mount({ assets: { ...assets, showAttribution: false } });
+    expect(container.textContent).not.toContain("Imagery: someone");
+  });
 });

@@ -8,8 +8,8 @@ import { easeFlight, groundProgress, sampleFlight } from "./math/flight";
 import type { View } from "./math/units";
 
 /** Shortest and longest glide between chapters, in seconds. */
-export const GLIDE_MIN_S = 1.2;
-export const GLIDE_MAX_S = 4.2;
+export const GLIDE_MIN_S = 2;
+export const GLIDE_MAX_S = 6.5;
 
 function copyView(v: View, out: View): View {
   out.lat = v.lat;
@@ -83,8 +83,8 @@ export function legT(j: Journey, leg: number, c: number): number {
 }
 
 /**
- * Seconds a scripted glide from chapter `a` to chapter `b` should take: `1.1 + 0.3 * S` for the
- * summed flight length `S` between them, clamped to [1.2, 4.2]. Symmetric; O(1) via prefix sums.
+ * Seconds a scripted glide from chapter `a` to chapter `b` should take: `1.8 + 0.5 * S` for the
+ * summed flight length `S` between them, clamped to [2, 6.5]. Symmetric; O(1) via prefix sums.
  */
 export function glideSeconds(j: Journey, a: number, b: number): number {
   const last = j.count - 1;
@@ -94,5 +94,5 @@ export function glideSeconds(j: Journey, a: number, b: number): number {
   const end = hi > lo ? (j.segments[hi - 1]?.cumulativeS ?? 0) : 0;
   const start = hi > lo && lo > 0 ? (j.segments[lo - 1]?.cumulativeS ?? 0) : 0;
   const S = end - start;
-  return Math.min(GLIDE_MAX_S, Math.max(GLIDE_MIN_S, 1.1 + 0.3 * S));
+  return Math.min(GLIDE_MAX_S, Math.max(GLIDE_MIN_S, 1.8 + 0.5 * S));
 }
