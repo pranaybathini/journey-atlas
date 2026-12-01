@@ -19,7 +19,7 @@ npm i journey-atlas react react-dom three@0.170 @react-three/fiber@9 @react-thre
 npx journey-atlas init        # earth texture, a starter journey, and these steps again
 ```
 
-Peer versions matter: `framer-motion` 13 and later and `three` newer than 0.170 are untested, so pin the majors above.
+Peer versions matter: `framer-motion` 13 and later and `three` newer than 0.180 are untested. `three` 0.170 to 0.180 is tested, so pin the majors above.
 
 In your CSS, after Tailwind v4's import (this also adds the traveller's bobbing animation):
 
@@ -115,7 +115,7 @@ All peers are optional so the core entry installs alone. Install what the entry 
 | You import | Install |
 | --- | --- |
 | `journey-atlas` | nothing (`zod` ships with it) |
-| `journey-atlas/react` | `react@19`, `react-dom@19`, `framer-motion@12`, `three@0.170`, `@react-three/fiber@9`, `@react-three/drei@10` |
+| `journey-atlas/react` | `react@19`, `react-dom@19`, `framer-motion@12`, `three` 0.170 to 0.180, `@react-three/fiber@9`, `@react-three/drei@10` |
 | `journey-atlas/sprite-buddy` | the above plus `sprite-buddy` |
 | `journey-atlas bake` | `sharp` (dev dependency) |
 

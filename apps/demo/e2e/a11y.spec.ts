@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { card } from "./helpers";
+import { card, waitTyped } from "./helpers";
 
 // WCAG 2.x A and AA rules axe can check automatically. This catches missing names, roles, contrast and
 // landmarks; it does not replace a pass with a real screen reader.
@@ -13,6 +13,8 @@ for (const [name, url] of [
   test(`a11y: ${name} has no automatically detectable WCAG A/AA violations`, async ({ page }) => {
     await page.goto(url);
     await expect(card(page)).toBeVisible();
+    // scan the settled page: a card that is still fading in gives false contrast readings
+    await waitTyped(page, 0);
     const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     const summary = results.violations.map((v) => ({
       id: v.id,
