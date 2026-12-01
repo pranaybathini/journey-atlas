@@ -33,3 +33,13 @@ skips with a notice when it is missing. Never commit anything from `.private-sou
 ## Commits
 
 Conventional commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`.
+
+## Releasing
+
+Publishing uses npm trusted publishing, so there is no token to store.
+
+1. First release only: publish `0.1.0` by hand once (`cd packages/journey-atlas && npm publish --access public`), because npm can only attach a trusted publisher to a package that exists.
+2. On npmjs.com, open the package, then Settings, then Trusted Publisher, and add GitHub Actions: owner `pranaybathini`, repository `journey-atlas`, workflow `release.yml`.
+3. After that, bump the version in `packages/journey-atlas/package.json`, update `CHANGELOG.md`, commit, then push a tag such as `v0.1.1`. The Release workflow checks the tag matches the version, runs the checks and publishes with provenance.
+
+Provenance needs a public repository.

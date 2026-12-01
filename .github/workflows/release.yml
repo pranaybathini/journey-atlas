@@ -28,8 +28,10 @@ jobs:
       - run: pnpm --filter journey-atlas build
       - run: pnpm typecheck && pnpm lint && pnpm test
       - run: pnpm check:pack && pnpm check:consumer
+      # Trusted publishing: npm checks this workflow's identity (OIDC), so no token is stored.
+      # It needs npm 11.5.1 or newer; set it up once on npmjs.com (see CONTRIBUTING.md, Releasing).
+      - name: Use a recent npm
+        run: npm install -g npm@11.5.1
       - name: Publish
         working-directory: packages/journey-atlas
         run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
