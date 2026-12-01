@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { card, content, scrollToChapter, waitTyped, watchErrors } from "./helpers";
+import { card, content, scrollToChapter, settle, waitTyped, watchErrors } from "./helpers";
 
 const next = (page: import("@playwright/test").Page) =>
   page.getByRole("button", { name: /^(Show me|Next|Overview)/ });
@@ -194,7 +194,7 @@ test("9. free look is off by default and ignores drags", async ({ page }) => {
         .map((e) => e.style.transform)
         .join("|"),
     );
-  await page.waitForTimeout(3000);
+  await settle(page);
   const before = await pins();
   await page.mouse.move(700, 150);
   await page.mouse.down();

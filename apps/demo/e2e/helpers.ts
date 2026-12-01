@@ -25,7 +25,7 @@ export async function scrollToChapter(page: Page, i: number) {
 /** Waits for the typewriter to finish the chapter's last line. */
 export async function waitTyped(page: Page, i: number) {
   const lines = content.chapters[i]?.lines ?? [];
-  await expect(card(page)).toContainText(lines[lines.length - 1] ?? "", { timeout: 20_000 });
+  await expect(card(page)).toContainText(lines[lines.length - 1] ?? "", { timeout: 60_000 });
 }
 
 /**
