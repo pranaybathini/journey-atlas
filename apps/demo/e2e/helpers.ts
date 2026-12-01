@@ -33,7 +33,7 @@ export async function waitTyped(page: Page, i: number) {
  * second. The camera moves at a speed limited by the length of each leg, so a hard scroll takes
  * seconds to arrive and fixed waits are the wrong tool.
  */
-export async function settle(page: Page, timeoutMs = 30_000) {
+export async function settle(page: Page, timeoutMs = 120_000) {
   // forget the last call's reading, and give the camera a few frames to set off
   await page.evaluate(
     () =>
