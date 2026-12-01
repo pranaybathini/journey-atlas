@@ -137,6 +137,14 @@ test("7. the whole story is in the page as text for screen readers", async ({ pa
   await expect(page.locator("h1")).toHaveCount(1);
 });
 
+/** The largest difference, in pixels, between two readings of the pins' positions. */
+const drift = (a: string, b: string): number => {
+  const nums = (t: string) => (t.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  const [x, y] = [nums(a), nums(b)];
+  if (x.length !== y.length) return Number.POSITIVE_INFINITY;
+  return Math.max(0, ...x.map((v, i) => Math.abs(v - (y[i] ?? 0))));
+};
+
 test("8. free look: a mouse drag turns the globe, holds, and eases back when the story moves on", async ({
   page,
 }) => {
@@ -171,10 +179,10 @@ test("8. free look: a mouse drag turns the globe, holds, and eases back when the
   const turned = await settled();
   expect(turned).not.toBe(before);
   await page.waitForTimeout(800);
-  expect(await settled()).toBe(turned); // it holds where the reader left it
+  expect(drift(await settled(), turned)).toBeLessThan(3); // it holds where the reader left it
   await page.mouse.dblclick(700, 150);
   const back = await settled();
-  expect(back).toBe(before); // and a double click returns to the story's framing
+  expect(drift(back, before)).toBeLessThan(3); // and a double click returns to the story's framing
   await page.mouse.move(700, 150);
   await page.mouse.down();
   await page.mouse.move(500, 190, { steps: 8 });

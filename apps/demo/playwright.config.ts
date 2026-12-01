@@ -5,7 +5,7 @@ const ci = Boolean(process.env.CI);
 export default defineConfig({
   testDir: "e2e",
   // GitHub's two-core runners draw the 3D globe in software, several times slower than a laptop
-  timeout: ci ? 180_000 : 90_000,
+  timeout: ci ? 420_000 : 120_000,
   expect: { timeout: ci ? 30_000 : 5_000 },
   retries: ci ? 2 : 0,
   workers: 1,
