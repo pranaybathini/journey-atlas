@@ -200,4 +200,11 @@ describe("Narrator", () => {
     expect(container.textContent).toContain("Hello");
     expect(container.textContent).not.toContain("Monsoon city");
   });
+
+  it("keeps the previous button's icon from being squeezed (px-4 must not beat px-0)", () => {
+    mount(sample(), 2);
+    const cls = screen.getByRole("button", { name: /^Previous chapter/ }).className.split(" ");
+    expect(cls).toContain("px-0");
+    expect(cls).not.toContain("px-4");
+  });
 });

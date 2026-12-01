@@ -57,35 +57,27 @@ export default function ClientJourney({
         {...(freeLook ? { freeLook } : {})}
         {...(renderer ? { renderer } : {})}
       />
-      <nav
-        aria-label="Demo options"
-        className="fixed top-3 right-3 z-30 flex max-w-[calc(100vw-1.5rem)] flex-wrap justify-end gap-1.5 text-xs font-semibold"
-      >
-        {[
-          ["Night", "/?theme=night"],
-          ["Flat", "/?renderer=flat"],
-          ["Drag", "/?look=1"],
-          ...(fixedPet ? [] : [["Guide", "/pets"]]),
-          ["GitHub", "https://github.com/pranaybathini/journey-atlas"],
-        ].map(([label, href]) => (
-          <a
-            key={href}
-            title={
-              label === "Drag"
-                ? "Drag the globe with a mouse"
-                : label === "Flat"
-                  ? "Flat map instead of the globe"
-                  : label === "Guide"
-                    ? "Change the guide character"
-                    : undefined
-            }
-            href={href}
-            className="rounded-full bg-black/60 px-3 py-1.5 text-white ring-1 ring-white/20 hover:bg-black/80"
-          >
-            {label}
-          </a>
-        ))}
-      </nav>
+      <details className="group fixed top-3 right-3 z-30 text-xs font-semibold">
+        <summary className="ml-auto flex w-fit cursor-pointer list-none items-center rounded-full bg-black/60 px-3 py-1.5 text-white ring-1 ring-white/20 hover:bg-black/80 [&::-webkit-details-marker]:hidden">
+          Try options
+        </summary>
+        <nav
+          aria-label="Demo options"
+          className="mt-2 flex flex-col gap-1 rounded-2xl bg-black/75 p-2 text-white ring-1 ring-white/20"
+        >
+          {[
+            ["Night sky", "/?theme=night"],
+            ["Flat map instead of globe", "/?renderer=flat"],
+            ["Drag the globe with a mouse", "/?look=1"],
+            ...(fixedPet ? [] : [["Change the guide", "/pets"]]),
+            ["Get it on GitHub", "https://github.com/pranaybathini/journey-atlas"],
+          ].map(([label, href]) => (
+            <a key={href} href={href} className="rounded-lg px-3 py-2 hover:bg-white/15">
+              {label}
+            </a>
+          ))}
+        </nav>
+      </details>
     </>
   );
 }

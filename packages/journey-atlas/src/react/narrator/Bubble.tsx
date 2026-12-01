@@ -186,7 +186,10 @@ export function Bubble(p: BubbleProps) {
                     ? "Previous chapter"
                     : `Previous chapter: ${p.chapters[index - 1]?.title ?? ""}`
                 }
-                className={`${BUTTON} w-9 justify-center bg-white/10 px-0 text-white ring-1 ring-white/45 hover:bg-white/20 disabled:pointer-events-none disabled:opacity-30`}
+                className={cn(
+                  BUTTON,
+                  "w-9 justify-center bg-white/10 px-0 text-white ring-1 ring-white/45 hover:bg-white/20 disabled:pointer-events-none disabled:opacity-30",
+                )}
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
