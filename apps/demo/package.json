@@ -13,7 +13,7 @@
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@tailwindcss/postcss": "^4",
-    "framer-motion": "^12.6.5",
+    "framer-motion": "^14.14.0",
     "journey-atlas": "workspace:*",
     "next": "^16.4.6",
     "postcss": "^8.5.34",
