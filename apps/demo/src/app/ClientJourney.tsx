@@ -63,13 +63,22 @@ export default function ClientJourney({
       >
         {[
           ["Night", "/?theme=night"],
-          ["Flat map", "/?renderer=flat"],
-          ["Drag the globe", "/?look=1"],
-          ...(fixedPet ? [] : [["Change guide", "/pets"]]),
-          ["Get it on GitHub", "https://github.com/pranaybathini/journey-atlas"],
+          ["Flat", "/?renderer=flat"],
+          ["Drag", "/?look=1"],
+          ...(fixedPet ? [] : [["Guide", "/pets"]]),
+          ["GitHub", "https://github.com/pranaybathini/journey-atlas"],
         ].map(([label, href]) => (
           <a
             key={href}
+            title={
+              label === "Drag"
+                ? "Drag the globe with a mouse"
+                : label === "Flat"
+                  ? "Flat map instead of the globe"
+                  : label === "Guide"
+                    ? "Change the guide character"
+                    : undefined
+            }
             href={href}
             className="rounded-full bg-black/60 px-3 py-1.5 text-white ring-1 ring-white/20 hover:bg-black/80"
           >

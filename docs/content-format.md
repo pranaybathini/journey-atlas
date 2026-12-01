@@ -1,5 +1,46 @@
 # Content format
 
+## Start here: the smallest story
+
+Your story is one file. It has three parts: **stops** (places), **chapters** (the story, one card
+each), and a **title**. Copy this, then change the words and numbers.
+
+```json
+{
+  "schemaVersion": 1,
+  "profile": { "title": "My Story", "subtitle": "Two places I love" },
+  "stops": {
+    "home": { "label": "Home", "lat": 51.5, "lon": -0.12 },
+    "beach": { "label": "The beach", "lat": 36.7, "lon": -4.4 }
+  },
+  "chapters": [
+    {
+      "mode": "home", "when": "2020", "title": "Where I grew up", "where": "London",
+      "lines": ["I grew up here."],
+      "stop": "home", "view": { "stop": "home", "range": 2000, "tilt": 30 }
+    },
+    {
+      "mode": "flight", "when": "2024", "title": "My favourite trip", "where": "Spain",
+      "lines": ["I flew to the sea."],
+      "stop": "beach", "view": { "stop": "beach", "range": 2000, "tilt": 30 }
+    }
+  ]
+}
+```
+
+- `lat` and `lon` are the place's position. Find them by right-clicking a place in any map app.
+- Each chapter's `stop` says which place it is about. The names must match the keys in `stops`.
+- `mode` is how you got there (`flight`, `train`, `walk` ...). The full list is [below](#modes-and-icons).
+- `range` is how high the camera floats, in kilometres. Smaller is closer.
+- Two chapters in a row get a route drawn between them automatically.
+
+Check your file any time: `npx journey-atlas check src/journey.json`. It says in plain words what is
+wrong. Everything below is the full list of what you can add.
+
+---
+
+# Reference
+
 A journey is one JSON document. `parseContent` validates it (and `compileJourney` compiles it); a
 generated [JSON Schema](../packages/journey-atlas/schema/journey.schema.json) is published for editors.
 Point your editor at it with `"$schema"` or your settings. A working example is
@@ -74,13 +115,13 @@ GPX or GeoJSON file (from a fitness app, a route planner, or an OpenStreetMap-ba
 OSRM or Valhalla), then:
 
 ```sh
-npx journey-atlas route ride.gpx --into journey.json --leg marrakesh:nairobi
+npx journey-atlas route ride.gpx --into src/journey.json --leg marrakesh:nairobi
 ```
 
 For roads, paths and cycle routes you can ask a routing service instead of exporting a file:
 
 ```sh
-npx journey-atlas route --into journey.json --leg lisbon:marrakesh --profile foot
+npx journey-atlas route --into src/journey.json --leg lisbon:marrakesh --profile foot
 ```
 
 `--profile` is `car`, `foot` or `bike`. This sends the coordinates of the leg's two stops, and
@@ -108,7 +149,7 @@ page shows the flat map for that chapter, so every stop and route is on screen.
 
 ## Checking your content
 
-`npx journey-atlas check journey.json` validates the file and lists things that are valid but look
+`npx journey-atlas check src/journey.json` validates the file and lists things that are valid but look
 wrong: a chapter whose written `distance` disagrees with the route its leg actually draws (the
 odometer would contradict your card), a `distance` on a chapter no leg arrives at, and stops nothing
 uses. `--strict` exits with an error if there is anything to report, for CI. In code: `lintJourney`.
