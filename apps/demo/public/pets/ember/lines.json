@@ -1,0 +1,7 @@
+{
+  "/": ["Hi, I'm Ember! Stay a while, it's warm in here.", "Welcome! I'll keep the fire going while you look around."],
+  "/blog/*": ["Good reading weather. I'll keep your spot warm.", "Take your time, I'm not going anywhere."],
+  "/contact": ["Go on, say hello. I promise it's worth it."],
+  "*": ["Something sparks my curiosity every time I'm here.", "Poke me and I'll do a little hop."],
+  "idle": ["Still here, tail wagging.", "Need a spark of inspiration? Open my settings and change what I say."]
+}

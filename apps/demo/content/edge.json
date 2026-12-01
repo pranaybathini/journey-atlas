@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "title": "Edge cases",
+    "subtitle": "Poles, the date line and the equator (test fixture)"
+  },
+  "stops": {
+    "longyearbyen": {
+      "label": "Longyearbyen",
+      "lat": 78.22,
+      "lon": 15.65
+    },
+    "anadyr": {
+      "label": "Anadyr",
+      "lat": 64.73,
+      "lon": 177.5
+    },
+    "nome": {
+      "label": "Nome",
+      "lat": 64.5,
+      "lon": -165.4
+    },
+    "quito": {
+      "label": "Quito",
+      "lat": -0.18,
+      "lon": -78.47
+    },
+    "mcmurdo": {
+      "label": "McMurdo",
+      "lat": -77.85,
+      "lon": 166.67
+    }
+  },
+  "chapters": [
+    {
+      "mode": "intro",
+      "when": "Always",
+      "title": "Edges",
+      "where": "Earth",
+      "lines": ["Poles, the date line and the equator."],
+      "view": "world"
+    },
+    {
+      "stop": "longyearbyen",
+      "mode": "home",
+      "when": "A",
+      "title": "Far north",
+      "where": "Svalbard",
+      "lines": ["Edge of the map."],
+      "view": {
+        "stop": "longyearbyen",
+        "range": 1500,
+        "tilt": 40
+      }
+    },
+    {
+      "stop": "anadyr",
+      "mode": "flight",
+      "when": "B",
+      "title": "East of the line",
+      "where": "Chukotka, Russia",
+      "lines": ["Edge of the map."],
+      "view": {
+        "stop": "anadyr",
+        "range": 1500,
+        "tilt": 40
+      }
+    },
+    {
+      "stop": "nome",
+      "mode": "flight",
+      "when": "C",
+      "title": "West of the line",
+      "where": "Alaska, USA",
+      "lines": ["Edge of the map."],
+      "view": {
+        "stop": "nome",
+        "range": 1500,
+        "tilt": 40
+      }
+    },
+    {
+      "stop": "quito",
+      "mode": "flight",
+      "when": "D",
+      "title": "Equator",
+      "where": "Ecuador",
+      "lines": ["Edge of the map."],
+      "view": {
+        "stop": "quito",
+        "range": 1500,
+        "tilt": 40
+      }
+    },
+    {
+      "stop": "mcmurdo",
+      "mode": "flight",
+      "when": "E",
+      "title": "Far south",
+      "where": "Antarctica",
+      "lines": ["Edge of the map."],
+      "view": {
+        "stop": "mcmurdo",
+        "range": 1500,
+        "tilt": 40
+      }
+    }
+  ],
+  "legs": [
+    {
+      "from": "longyearbyen",
+      "to": "anadyr",
+      "mode": "flight"
+    },
+    {
+      "from": "anadyr",
+      "to": "nome",
+      "mode": "flight"
+    },
+    {
+      "from": "nome",
+      "to": "quito",
+      "mode": "flight"
+    },
+    {
+      "from": "quito",
+      "to": "mcmurdo",
+      "mode": "flight"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "files": {
+    "include": [
+      "packages/**",
+      "apps/**",
+      "scripts/**",
+      "biome.json",
+      "package.json",
+      "tsconfig.base.json",
+      "vitest.config.ts"
+    ],
+    "ignore": [
+      "dist",
+      "coverage",
+      "test-results",
+      "node_modules",
+      ".next",
+      "public",
+      "packages/journey-atlas/schema",
+      "playwright-report",
+      ".playwright-mcp"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "linter": {
+    "rules": {
+      "recommended": true,
+      "suspicious": {
+        "noExplicitAny": "error"
+      }
+    }
+  }
+}
