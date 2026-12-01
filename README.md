@@ -3,9 +3,11 @@
 Turn any journey into a story on a 3D globe. List the places in one small file, and readers scroll
 while the globe flies from stop to stop, draws the route, and a little guide tells what happened.
 
+<!-- github-only:start -->
 [![Preview: the globe flies from Lisbon to Marrakesh while the story card follows](apps/demo/demo.gif)](apps/demo/demo.mp4)
 
 *Click the picture for the full video ([apps/demo/demo.mp4](apps/demo/demo.mp4)).*
+<!-- github-only:end -->
 
 ## Who is it for?
 

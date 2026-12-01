@@ -45,7 +45,7 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc -p tsconfig.json",
-    "prepack": "cp ../../README.md ../../LICENSE .",
+    "prepack": "node ../../scripts/npm-readme.mjs",
     "postpack": "rm -f README.md LICENSE"
   },
   "dependencies": {
