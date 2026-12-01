@@ -1,13 +1,30 @@
 # journey-atlas
 
-Show your life story on a spinning 3D globe. You write the places in one small file. Readers scroll,
-and the globe flies from place to place while a little guide tells the story.
+Turn any journey into a story on a 3D globe. List the places in one small file, and readers scroll
+while the globe flies from stop to stop, draws the route, and a little guide tells what happened.
 
-![The globe over Morocco with the route from Lisbon and the story card](https://raw.githubusercontent.com/pranaybathini/journey-atlas/master/docs/images/demo.png)
+[![Preview: the globe flies from Lisbon to Marrakesh while the story card follows](apps/demo/demo.gif)](apps/demo/demo.mp4)
 
-- Your story is **just a JSON file**. No code to write for the story.
+*Click the picture for the full video ([apps/demo/demo.mp4](apps/demo/demo.mp4)).*
+
+## Who is it for?
+
+Anyone with a journey to tell. You write the places and the words; the library does the flying.
+
+- **A trip diary or honeymoon:** one chapter per city, with photos.
+- **A road trip, hike or pilgrimage:** import the real route from a GPX file.
+- **A life story or "about me" page:** where you grew up, studied, worked.
+- **A family history or migration story:** how a family moved across countries and generations.
+- **A company or product timeline:** offices, launches, expansion.
+- **An expedition, field study or research cruise:** stations along a route, with notes.
+- **A class lesson:** explorers, trade routes, a history timeline.
+
+## What you get
+
+- Your story is **just a JSON file**. No code to write for the story itself.
+- A 3D globe with real satellite close-ups (optional), a flat-map fallback, photos and 360 photos.
 - Works with screen readers and search engines: the whole story is also in the page as text.
-- No WebGL? You get a flat map instead. Reduced motion? The globe cuts instead of flying.
+- No WebGL? You get a flat map. Reduced motion? The globe cuts instead of flying.
 
 > Early version (0.1). ESM only. Node 20 or newer.
 
@@ -75,15 +92,43 @@ Every extra is one small change.
 | Let people drag the globe with a mouse | `<Journey ... freeLook />` |
 | Hide the guide, show only a text card | `<Journey ... narrator={null} />` |
 | Use a cartoon pet as the guide | `npm i sprite-buddy`, then `narrator={spriteBuddyNarrator("/pets/index.json")}` (import it from `journey-atlas/sprite-buddy`) |
-| Sharper pictures when zoomed in | `npm i -D sharp`, then `npx journey-atlas bake src/journey.json` and pass the `assets` it prints. Keep the credit text it prints on your page. |
+| Sharper pictures when zoomed in | See [Sharp, high-quality pictures](#sharp-high-quality-pictures) |
 | Follow a real road, train or hike | `npx journey-atlas route track.gpx --into src/journey.json --leg from:to` (flights are drawn as arcs by themselves) |
 
-## Search engines
+## Sharp, high-quality pictures
 
-The library does not change your page `<head>`. Set the page title, description and share image
-yourself. The [demo](apps/demo/src/app/layout.tsx) shows how.
+Out of the box the globe uses one world picture. It looks good from space and soft up close. To make
+every stop **sharp**, bake real satellite pictures and elevation around your stops:
 
-## Try the demo on your computer
+```sh
+npm i -D sharp                         # the image tool the baker uses
+npx journey-atlas bake src/journey.json
+```
+
+It tells you which map servers it will contact (it sends only the boxes around your stops), then
+writes the pictures into `public/journey/` and prints the lines to paste:
+
+```tsx
+<Journey
+  content={content}
+  assets={{
+    earthTexture: "/journey/earth.webp",
+    earthTextureLarge: "/journey/earth-8k.webp", // extra-sharp world for big screens
+    terrain: "/journey/terrain.json",            // the baked close-ups
+    attribution: "...the credit text it prints...",
+  }}
+/>
+```
+
+- Run it again whenever you add a stop. Existing files are kept; add `--force` to redo them.
+- `--no-earth` skips the world pictures; `--out` and `--public-path` change where files go.
+- **Keep the `attribution` text on your page.** The imagery is Sentinel-2 cloudless by EOX (CC BY 4.0).
+- A baked set is a few MB per journey. Close-ups load only when needed, so the first page load stays light.
+
+## Try the demo app
+
+The `apps/demo` folder is a small Next.js site that uses the package exactly as you would. It is
+the quickest way to see everything working:
 
 ```sh
 git clone https://github.com/pranaybathini/journey-atlas.git
@@ -93,8 +138,20 @@ pnpm --filter journey-atlas build
 pnpm --filter journey-atlas-demo dev
 ```
 
-Open http://localhost:3000. The buttons in the top corner switch to night, the flat map, and mouse
-dragging.
+Open http://localhost:3000, then press **Try options** (top right) to switch to night, the flat map,
+or mouse dragging, or to change the guide character.
+
+| Look here | To learn |
+| --- | --- |
+| [`apps/demo/content/journey.json`](apps/demo/content/journey.json) | A complete, working story to copy |
+| [`apps/demo/src/app/ClientJourney.tsx`](apps/demo/src/app/ClientJourney.tsx) | How the component, baked imagery and a pet guide are wired |
+| [`apps/demo/src/app/layout.tsx`](apps/demo/src/app/layout.tsx) | Page title and share tags for search engines |
+| [`apps/demo/content/edge.json`](apps/demo/content/edge.json) | Stops at the poles, the date line and the equator |
+
+## Search engines
+
+The library does not change your page `<head>`. Set the page title, description and share image
+yourself. The [demo](apps/demo/src/app/layout.tsx) shows how.
 
 ## Something went wrong?
 
