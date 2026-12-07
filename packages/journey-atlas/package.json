@@ -1,0 +1,108 @@
+{
+  "name": "journey-atlas",
+  "version": "0.1.0",
+  "description": "A scroll-driven 3D globe journey page, as a package.",
+  "author": "pranaybathini (https://github.com/pranaybathini)",
+  "keywords": ["scroll", "storytelling", "globe", "map", "three", "react", "about-me", "journey"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pranaybathini/journey-atlas.git",
+    "directory": "packages/journey-atlas"
+  },
+  "homepage": "https://github.com/pranaybathini/journey-atlas#readme",
+  "bugs": {
+    "url": "https://github.com/pranaybathini/journey-atlas/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "schema", "assets", "bin", "styles.css"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./sprite-buddy": {
+      "types": "./dist/sprite-buddy.d.ts",
+      "import": "./dist/sprite-buddy.js"
+    },
+    "./styles.css": "./styles.css"
+  },
+  "bin": {
+    "journey-atlas": "bin/journey-atlas.mjs"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node ../../scripts/npm-readme.mjs",
+    "postpack": "rm -f README.md LICENSE"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.85.0",
+    "tailwind-merge": "^3.7.2",
+    "zod": "^4.0.0"
+  },
+  "peerDependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "framer-motion": "^12.6.5",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sharp": ">=0.33",
+    "sprite-buddy": "^0.1.1",
+    "three": ">=0.170.0 <0.181.0"
+  },
+  "peerDependenciesMeta": {
+    "@react-three/drei": {
+      "optional": true
+    },
+    "@react-three/fiber": {
+      "optional": true
+    },
+    "framer-motion": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "sprite-buddy": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.170.0",
+    "framer-motion": "^12.6.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sprite-buddy": "^0.1.1",
+    "three": "^0.170.0",
+    "tsup": "^8.3.0"
+  }
+}
