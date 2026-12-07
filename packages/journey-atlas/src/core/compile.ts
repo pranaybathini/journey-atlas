@@ -170,8 +170,11 @@ function deriveRange(chapters: readonly Chapter[], from: string, to: string): [n
   return [fallback - 1, fallback];
 }
 
-/** One leg per consecutive pair of chapters that both have a stop and whose stops differ. */
-function defaultLegs(chapters: readonly Chapter[]): Leg[] {
+/**
+ * One leg per consecutive pair of chapters that both have a stop and whose stops differ. This is
+ * what the page draws when `legs` is omitted; the `route` command uses it to find a leg to fill.
+ */
+export function defaultLegs(chapters: readonly Chapter[]): Leg[] {
   const legs: Leg[] = [];
   for (let i = 1; i < chapters.length; i++) {
     const from = chapters[i - 1]?.stop;

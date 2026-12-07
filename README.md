@@ -47,8 +47,9 @@ npm i journey-atlas react react-dom three@0.170 @react-three/fiber@9 @react-thre
 npx journey-atlas init
 ```
 
-This makes two things: `src/journey.json` (your story, with an example inside) and
-`public/journey/earth.webp` (a picture of the Earth).
+Run it in the folder of your own app (the one with `package.json`). It makes two files:
+`src/journey.json` (your story, with an example inside) and `public/journey/earth.webp` (a picture
+of the Earth).
 
 ## Step 3: add the styles
 
@@ -61,14 +62,19 @@ Open your main CSS file. Add the second line below the Tailwind line:
 
 ## Step 4: show it on a page
 
+Put this in your page file. That is `src/App.tsx` in Vite, `src/app/page.tsx` in Next.js (App
+Router) or `src/pages/index.tsx` in Next.js (Pages Router).
+
 ```tsx
 import { Journey } from "journey-atlas/react";
-import content from "./journey.json"; // the file from Step 2; fix the path to match where your page lives
+import content from "@/journey.json"; // Next.js. In Vite use "./journey.json"
 
 export default function Page() {
   return <Journey content={content} assets={{ earthTexture: "/journey/earth.webp" }} />;
 }
 ```
+
+In Next.js this works as written, with no `"use client"` line.
 
 Run your app. You will see the globe and your first chapter. Use the arrow buttons, the arrow keys, or
 scroll to move through the story.
@@ -127,6 +133,10 @@ writes the pictures into `public/journey/` and prints the lines to paste:
 - **Keep the credit on your page.** The imagery is Sentinel-2 cloudless by EOX (CC BY 4.0), which requires a visible credit. The globe shows the `attribution` text in a corner. To hide that corner text, set `showAttribution: false` in `assets`, but then put the same credit somewhere else on your page, such as your footer.
 - A baked set is a few MB per journey. Close-ups load only when needed, so the first page load stays light.
 
+## Try it yourself, like a user
+
+To make a test app in any folder and try each feature by hand, follow [docs/try-it.md](docs/try-it.md).
+
 ## Try the demo app
 
 The `apps/demo` folder is a small Next.js site that uses the package exactly as you would. It is
@@ -140,7 +150,7 @@ pnpm --filter journey-atlas build
 pnpm --filter journey-atlas-demo dev
 ```
 
-Open http://localhost:3000, then press **Try options** (top right) to switch to night, the flat map,
+Open http://localhost:3000 (the README's own page, with nothing added, is at /quickstart), then press **Try options** (top right) to switch to night, the flat map,
 or mouse dragging, or to change the guide character.
 
 | Look here | To learn |

@@ -75,6 +75,30 @@ test("writes the via into the named leg and keeps the content valid", () => {
   assert.equal(out.stops.lisbon.lat, 38.72);
 });
 
+test("works on a story that has no explicit legs, as a fresh `init` file does", () => {
+  const file = join(dir, "derived.json");
+  const doc = content();
+  doc.legs = undefined;
+  writeFileSync(file, JSON.stringify(doc));
+  const r = run("route", gpx, "--into", file, "--leg", "lisbon:marrakesh", "--max", "25");
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(readFileSync(file, "utf8"));
+  assert.equal(out.legs.length, 1);
+  assert.equal(out.legs[0].mode, "train");
+  assert.ok(out.legs[0].via.length > 5);
+  assert.equal(run("check", file).status, 0);
+});
+
+test("lists the legs it derived when the one asked for does not exist", () => {
+  const file = join(dir, "derived2.json");
+  const doc = content();
+  doc.legs = undefined;
+  writeFileSync(file, JSON.stringify(doc));
+  const r = run("route", gpx, "--into", file, "--leg", "lisbon:nowhere");
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /legs: lisbon:marrakesh/);
+});
+
 test("refuses an unknown leg and leaves the file untouched", () => {
   const file = join(dir, "k.json");
   const before = JSON.stringify(content());

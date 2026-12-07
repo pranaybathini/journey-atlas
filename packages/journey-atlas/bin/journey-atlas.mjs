@@ -10,6 +10,7 @@ import {
   JourneyContentError,
   RouteImportError,
   compileJourney,
+  defaultLegs,
   lintJourney,
   parseContent,
   parseGeoJson,
@@ -127,11 +128,15 @@ function readDoc(into) {
 
 function findLeg(doc, into, leg) {
   const [from, to] = leg.split(":");
-  const target = (doc.legs ?? []).find((l) => l.from === from && l.to === to);
+  // a story without a `legs` list draws one leg per pair of chapters; use those, and write them out
+  // together with the route so the file says what the page draws
+  const legs = doc.legs ?? defaultLegs(doc.chapters ?? []);
+  const target = legs.find((l) => l.from === from && l.to === to);
   if (!target) {
-    const have = (doc.legs ?? []).map((l) => `${l.from}:${l.to}`).join(", ") || "none";
+    const have = legs.map((l) => `${l.from}:${l.to}`).join(", ") || "none";
     fail(`no leg ${leg} in ${into} (legs: ${have})`);
   }
+  doc.legs = legs;
   return { target, from, to };
 }
 

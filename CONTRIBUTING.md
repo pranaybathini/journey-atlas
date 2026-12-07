@@ -58,7 +58,7 @@ pnpm check:consumer     # packed tarball into a fresh project: init, check, impo
 pnpm size               # bundle budgets
 ```
 
-**3. Real apps (5 to 10 minutes, needs network).**
+**3. Real apps (5 to 10 minutes, needs network).** This builds fresh Vite, Next.js App Router and Next.js Pages Router apps with `scripts/new-app.mjs`, the same script [docs/try-it.md](docs/try-it.md) uses for manual testing.
 
 ```sh
 pnpm check:frameworks          # fresh Vite and Next.js apps, README steps, built, opened in a browser
