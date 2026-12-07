@@ -55,7 +55,7 @@ Everything is plain data: titles and lines are shown as text, never as HTML. URL
 | --- | --- | --- |
 | `schemaVersion` | `1` | Required. Bumps when the format changes incompatibly. |
 | `profile` | object | `title` (required, becomes the page `h1`), `subtitle`, `links[]` of `{label, url}` shown on the last chapter. |
-| `stops` | record | Places, keyed by an id of `a-z`, `0-9`, `-`. |
+| `stops` | record | Places, keyed by an id of lowercase `a-z`, `0-9` and `-` only (`bangalore`, `new-york`; not `Bangalore` or `new_york`). The id is never shown; `label` is. |
 | `chapters` | array | At least one. The narrated story, in order. |
 | `legs` | array | Optional. Routes drawn between stops. Derived from consecutive chapters when omitted. |
 | `areas` | array | Optional. Region names drawn on the map: `{id, label, lat, lon}`. |

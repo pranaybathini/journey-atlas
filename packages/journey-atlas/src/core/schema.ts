@@ -8,6 +8,7 @@ export type StopId = string;
 export type ModeId = string;
 
 const ID_RE = /^[a-z0-9-]+$/;
+const ID_RULE = 'Ids may use only lowercase a-z, 0-9 and "-" (no capitals, spaces or underscores)';
 
 /** http(s) URLs, or root-relative asset paths. Everything else (javascript:, data:, ...) is rejected. */
 function isSafeUrl(u: string): boolean {
@@ -86,7 +87,7 @@ const LegSchema = z.object({
   km: z.number().positive().optional(),
 });
 
-const AreaSchema = z.object({ id: z.string().regex(ID_RE), label: z.string(), lat, lon });
+const AreaSchema = z.object({ id: z.string().regex(ID_RE, ID_RULE), label: z.string(), lat, lon });
 
 const ProfileSchema = z.object({
   title: z.string().min(1),
@@ -103,11 +104,14 @@ const ModeDefSchema = z.object({
 const BaseSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   profile: ProfileSchema,
-  stops: z.record(z.string().regex(ID_RE, 'Stop ids may use only a-z, 0-9 and "-"'), StopSchema),
+  stops: z.record(
+    z.string().regex(ID_RE, `Stop ids may use only lowercase a-z, 0-9 and "-"`),
+    StopSchema,
+  ),
   chapters: z.array(ChapterSchema).min(1),
   legs: z.array(LegSchema).optional(),
   areas: z.array(AreaSchema).optional(),
-  modes: z.record(z.string().regex(ID_RE), ModeDefSchema).optional(),
+  modes: z.record(z.string().regex(ID_RE, ID_RULE), ModeDefSchema).optional(),
 });
 
 export const JourneyContentSchema = BaseSchema.superRefine((doc, ctx) => {
@@ -180,6 +184,14 @@ function flatten(issues: readonly RawIssue[], prefix: PropertyKey[]): ContentIss
     if (i.code === "invalid_union" && i.errors.length > 0) {
       const best = i.errors.reduce((a, b) => (b.length < a.length ? b : a));
       return flatten(best, path);
+    }
+    // zod reports a bad record key as a bare "Invalid key in record"; show the key's own rule instead
+    if (i.code === "invalid_key" && i.issues.length > 0) {
+      const key = path[path.length - 1];
+      return i.issues.map((k) => ({
+        path: pathToString(path),
+        message: `${k.message} (got "${String(key)}")`,
+      }));
     }
     return [{ path: pathToString(path), message: i.message }];
   });

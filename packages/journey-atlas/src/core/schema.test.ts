@@ -174,6 +174,28 @@ describe("parseContent", () => {
   });
 });
 
+describe("stop and mode ids", () => {
+  it("names the rule, and the offending id, when a stop id has capitals", () => {
+    const issue = firstIssue((d) => {
+      const stops = d.stops as Record<string, unknown>;
+      const [first] = Object.keys(stops);
+      if (!first) throw new Error("fixture has no stops");
+      stops.Bangalore = stops[first];
+      // the chapters keep pointing at the old id; only the new key matters here
+    });
+    expect(issue.path).toContain("Bangalore");
+    expect(issue.message).toContain("a-z");
+    expect(issue.message).not.toBe("Invalid key in record");
+  });
+
+  it("explains a bad mode id too", () => {
+    const issue = firstIssue((d) => {
+      d.modes = { Ferry: { label: "Ferry", emoji: "x" } } as Doc["modes"];
+    });
+    expect(issue.message).toContain("a-z");
+  });
+});
+
 describe("leg chapter ranges", () => {
   it.each([[[0.75, 1]], [[3, 3.45]]])("accepts fractional range %j", (range) => {
     const doc = sample();
