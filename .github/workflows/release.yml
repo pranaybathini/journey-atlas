@@ -1,0 +1,37 @@
+name: Release
+
+# Push a tag like v0.1.0 (it must match packages/journey-atlas/package.json) to publish.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Tag matches package version
+        run: test "v$(node -p "require('./packages/journey-atlas/package.json').version")" = "$GITHUB_REF_NAME"
+      - run: pnpm --filter journey-atlas build
+      - run: pnpm typecheck && pnpm lint && pnpm test
+      - run: pnpm check:pack && pnpm check:consumer
+      # Trusted publishing: npm checks this workflow's identity (OIDC), so no token is stored.
+      # It needs npm 11.5.1 or newer; set it up once on npmjs.com (see CONTRIBUTING.md, Releasing).
+      - name: Use a recent npm
+        run: npm install -g npm@11.5.1
+      - name: Publish
+        working-directory: packages/journey-atlas
+        run: npm publish --provenance --access public
