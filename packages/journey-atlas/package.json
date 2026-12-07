@@ -1,6 +1,6 @@
 {
   "name": "journey-atlas",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A scroll-driven 3D globe journey page, as a package.",
   "author": "pranaybathini (https://github.com/pranaybathini)",
   "keywords": ["scroll", "storytelling", "globe", "map", "three", "react", "about-me", "journey"],

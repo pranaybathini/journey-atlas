@@ -1,5 +1,6 @@
 // Verifies the npm tarball: what consumers get is what we intend, nothing more.
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 const out = execFileSync("npm", ["pack", "--dry-run", "--json"], {
   cwd: "packages/journey-atlas",
@@ -34,6 +35,17 @@ const stray = files.filter((f) => !required.includes(f) && !allowed.test(f));
 
 if (missing.length || stray.length) {
   console.error("missing:", missing, "\nunexpected:", stray);
+  process.exit(1);
+}
+// React entries must be client modules (Next.js App Router); the core entry must stay server-safe
+const head = (f) => readFileSync(`packages/journey-atlas/${f}`, "utf8").slice(0, 40);
+const directive = /^"use client";/;
+const wrong = [
+  ...["dist/react.js", "dist/sprite-buddy.js"].filter((f) => !directive.test(head(f))),
+  ...(directive.test(head("dist/index.js")) ? ["dist/index.js has a client directive"] : []),
+];
+if (wrong.length) {
+  console.error("client directive problem:", wrong);
   process.exit(1);
 }
 console.log(`tarball ok: ${files.length} files`);

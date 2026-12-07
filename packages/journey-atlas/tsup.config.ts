@@ -1,4 +1,8 @@
+import { readFileSync, writeFileSync } from "node:fs";
 import { defineConfig } from "tsup";
+
+/** Entries that use React hooks or context. Marked so Next.js App Router treats them as client code. */
+const CLIENT_ENTRIES = ["dist/react.js", "dist/sprite-buddy.js"];
 
 export default defineConfig({
   entry: {
@@ -10,6 +14,11 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: true,
+  onSuccess: async () => {
+    for (const file of CLIENT_ENTRIES) {
+      writeFileSync(file, `"use client";\n${readFileSync(file, "utf8")}`);
+    }
+  },
   external: [
     "react",
     "react-dom",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Fix: using `<Journey>` straight from a Next.js App Router page (a server component) failed to build with `createContext is not a function`. The `journey-atlas/react` and `journey-atlas/sprite-buddy` entries are now marked `"use client"`. The core `journey-atlas` entry is unchanged and still works in Node and server code.
+
 ## 0.1.0
 
 First release. A scroll-driven 3D globe journey page from one JSON document.
