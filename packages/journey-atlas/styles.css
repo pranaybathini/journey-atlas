@@ -1,0 +1,12 @@
+/* Import after Tailwind v4:  @import "tailwindcss";  @import "journey-atlas/styles.css"; */
+@source "./dist";
+
+@keyframes journey-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
