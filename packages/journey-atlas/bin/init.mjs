@@ -17,7 +17,7 @@ const STARTER = {
       title: "Where it began",
       where: "London",
       stop: "start",
-      view: { stop: "start", range: 80, tilt: 50 },
+      view: { stop: "start", range: 1800, tilt: 35 },
       lines: ["Replace this with your story.", "One chapter per place."],
       poses: ["wave", "idle"],
     },
@@ -27,7 +27,7 @@ const STARTER = {
       title: "The next place",
       where: "Paris",
       stop: "next",
-      view: { stop: "next", range: 60, tilt: 50 },
+      view: { stop: "next", range: 1500, tilt: 35 },
       lines: ["Scroll or press the right arrow to move on."],
     },
     {
@@ -80,7 +80,11 @@ Next:
        return <Journey content={content} assets={assets} />;
      }
 
-4. For sharp close-ups around your stops (recommended):
+4. The world picture is soft when zoomed in close. The starter story keeps the camera far enough
+   away to look fine. To zoom in on a city (a smaller "range" in a chapter's view), first bake
+   sharp satellite pictures around your stops:
      npm i -D sharp && npx journey-atlas bake ${v.content ?? "src/journey.json"}
+
+5. The guide is an emoji by default. For an animated pet, see "The narrator" in the README.
 `);
 }

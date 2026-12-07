@@ -1,7 +1,7 @@
 # journey-atlas
 
 Turn any journey into a story on a 3D globe. List the places in one small file, and readers scroll
-while the globe flies from stop to stop, draws the route, and a little guide tells what happened.
+while the globe flies from stop to stop, draws the route, and a guide card tells what happened. The guide is an emoji by default, and you can swap in an animated pet.
 
 <!-- github-only:start -->
 [![Preview: the globe flies from Lisbon to Marrakesh while the story card follows](apps/demo/demo.gif)](apps/demo/demo.mp4)
@@ -98,15 +98,16 @@ Every extra is one small change.
 | --- | --- |
 | Use a dark starry sky | `<Journey ... theme="night" />` |
 | Let people drag the globe with a mouse | `<Journey ... freeLook />` |
-| Hide the guide, show only a text card | `<Journey ... narrator={null} />` |
+| Hide the character, show only a text card | `<Journey ... narrator={null} />` |
 | Use a cartoon pet as the guide | `npm i sprite-buddy`, then `narrator={spriteBuddyNarrator("/pets/index.json")}` (import it from `journey-atlas/sprite-buddy`) |
 | Sharper pictures when zoomed in | See [Sharp, high-quality pictures](#sharp-high-quality-pictures) |
 | Follow a real road, train or hike | `npx journey-atlas route track.gpx --into src/journey.json --leg from:to` (flights are drawn as arcs by themselves) |
 
 ## Sharp, high-quality pictures
 
-Out of the box the globe uses one world picture. It looks good from space and soft up close. To make
-every stop **sharp**, bake real satellite pictures and elevation around your stops:
+Out of the box the globe uses one world picture. It looks good from space and is **soft and blurry
+when the camera is close** (a chapter `view` with a `range` under about 1000 km). The starter story
+stays far enough away to look fine. To zoom in on a city, or to make every stop **sharp**, bake real satellite pictures and elevation around your stops:
 
 ```sh
 npm i -D sharp                         # the image tool the baker uses
