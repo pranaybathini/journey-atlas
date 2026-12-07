@@ -20,7 +20,8 @@
     "e2e:headed": "pnpm --filter journey-atlas-demo build && pnpm --filter journey-atlas-demo exec playwright test --headed",
     "e2e:report": "pnpm --filter journey-atlas-demo exec playwright show-report",
     "check:pack": "node scripts/check-pack.mjs",
-    "check:consumer": "node scripts/check-consumer.mjs"
+    "check:consumer": "node scripts/check-consumer.mjs",
+    "check:frameworks": "node scripts/check-frameworks.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
