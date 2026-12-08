@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Docs: a "How to write a journey" guide, and a `?tiles=1` switch on the demo to try the streamed satellite tiles.
+- Build: the Release workflow is exercised end to end (trusted publishing from GitHub Actions).
+
 ## 0.2.0
 
 - New: `assets.tiles`. Sharp satellite imagery for the whole planet, streamed as map tiles that follow the camera. The tiles around each chapter are fetched as the page opens. Use `EOX_SENTINEL_TILES` (Sentinel-2 cloudless 2016, CC BY 4.0, show the credit). It replaces baked `terrain`, so the ground is flat while it is on. Requests are limited to a few at a time and retried, because the tile server throttles floods.
