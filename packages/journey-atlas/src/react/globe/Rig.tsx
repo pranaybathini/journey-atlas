@@ -17,11 +17,26 @@ const LABELS_MAX_RANGE = 9000;
 /** Area names appear only once the camera is this close (km). */
 const AREA_MAX_RANGE = 70;
 
+/** Initial compass bearing (radians, clockwise from north) of the great circle from a to b. */
+function bearing(a: View, b: View): number {
+  const f1 = (a.lat * Math.PI) / 180;
+  const f2 = (b.lat * Math.PI) / 180;
+  const dl = ((b.lon - a.lon) * Math.PI) / 180;
+  return Math.atan2(
+    Math.sin(dl) * Math.cos(f2),
+    Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl),
+  );
+}
+
+/** Closer than this (km) between two chapter views, the story stays on one spot: keep the last heading. */
+const SAME_SPOT_KM = 5;
+
 const _view: View = { lat: 0, lon: 0, range: 0, tilt: 0 };
 const _head = new Float64Array(3);
 const _headV = new THREE.Vector3();
 const _up = new THREE.Vector3();
 const _north = new THREE.Vector3();
+const _east = new THREE.Vector3();
 const _target = new THREE.Vector3();
 const _cam = new THREE.Vector3();
 const _dir = new THREE.Vector3();
@@ -61,6 +76,27 @@ export function Rig({
     if (lon !== 0 || lat !== 0) returning.current = { from: { lon, lat }, t0: performance.now() };
   }, []);
   const view_ = useRef({ range: 1000, lat: 0, height: 800 });
+  /**
+   * The compass heading the camera faces at each chapter: toward the next chapter's view, so the
+   * journey runs away from the camera instead of always sideways on a north-up map. The last
+   * chapter keeps the heading it arrived with.
+   */
+  const headings = useMemo(() => {
+    const vs = journey.views;
+    const out: number[] = [];
+    let last = 0;
+    for (let i = 0; i < vs.length; i++) {
+      const a = vs[i];
+      const b = vs[i + 1];
+      if (a && b) {
+        const dLat = (b.lat - a.lat) * 111;
+        const dLon = (b.lon - a.lon) * 111 * Math.cos((a.lat * Math.PI) / 180);
+        if (Math.hypot(dLat, dLon) > SAME_SPOT_KM) last = bearing(a, b);
+      }
+      out.push(last);
+    }
+    return out;
+  }, [journey]);
 
   // A mouse drag turns the globe. Touch is left alone: a finger drag is how the page scrolls.
   useEffect(() => {
@@ -161,9 +197,14 @@ export function Rig({
       }
     }
     if (v0 < 1) {
-      // the opening Earth turns slowly while the avatar talks; the sway eases out as the dive starts
+      // the opening Earth turns slowly while the avatar talks; the sway eases out as the dive starts,
+      // and is off when the camera starts close: a degree of longitude is a hundred km, enough to slide the first stop out of frame
+      const sway = THREE.MathUtils.smoothstep(view.range, 800, 3000);
       view.lon +=
-        (1 - THREE.MathUtils.smoothstep(v0, 0, 0.6)) * 28 * Math.sin(clock.elapsedTime * 0.09);
+        (1 - THREE.MathUtils.smoothstep(v0, 0, 0.6)) *
+        28 *
+        sway *
+        Math.sin(clock.elapsedTime * 0.09);
       invalidate();
     }
 
@@ -198,6 +239,20 @@ export function Rig({
     const lon = (view.lon * Math.PI) / 180;
     dir(view.lat, view.lon, _up);
     _north.set(-Math.sin(lat) * Math.sin(lon), Math.cos(lat), -Math.sin(lat) * Math.cos(lon));
+    // face the way the journey goes (blended along the flight by the shortest turn), but keep a
+    // north-up map from far out, where the whole world or route is in view
+    const i0 = Math.min(Math.floor(v0), headings.length - 1);
+    const h0 = headings[Math.max(0, i0)] ?? 0;
+    const h1 = headings[Math.min(Math.max(0, i0 + 1), headings.length - 1)] ?? h0;
+    const turn = Math.atan2(Math.sin(h1 - h0), Math.cos(h1 - h0));
+    const heading =
+      (h0 + turn * THREE.MathUtils.smoothstep(v0 - i0, 0, 1)) *
+      (1 - THREE.MathUtils.smoothstep(view.range, 2500, 6000));
+    if (heading !== 0) {
+      // east = north x up; the facing direction is north turned clockwise by `heading`
+      _east.crossVectors(_north, _up);
+      _north.multiplyScalar(Math.cos(heading)).addScaledVector(_east, Math.sin(heading));
+    }
     _target.copy(_up).multiplyScalar(surfaceRadius(patches, view.lat, view.lon));
     const tilt = (view.tilt * Math.PI) / 180;
     _cam

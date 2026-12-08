@@ -1,4 +1,4 @@
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { invMercY, mercY } from "../../core";
@@ -52,7 +52,21 @@ export function TerrainPatch({
   map,
   holes,
   theme,
-}: { patch: Patch; map: THREE.Texture; holes: THREE.Vector4[]; theme: Theme }) {
+  streamBias,
+}: {
+  patch: Patch;
+  map: THREE.Texture;
+  holes: THREE.Vector4[];
+  theme: Theme;
+  /**
+   * Set for imagery streamed in while the page runs: it fades in when it arrives, never writes
+   * depth (so layers blend by draw order), and is pulled toward the camera by `bias` so it wins
+   * over the bare globe underneath it at any distance.
+   */
+  streamBias?: number;
+}) {
+  const invalidate = useThree((s) => s.invalidate);
+  const born = useMemo(() => performance.now(), []);
   const { geometry, center } = useMemo(() => buildPatch(patch), [patch]);
   const { mat, hazeDist, fade, holeCount } = useMemo(() => {
     const hazeDist = { value: 400 };
@@ -62,6 +76,10 @@ export function TerrainPatch({
       vertexShader: terrainVertex,
       fragmentShader: terrainFragment,
       transparent: true,
+      depthWrite: streamBias === undefined,
+      polygonOffset: streamBias !== undefined,
+      polygonOffsetFactor: -(streamBias ?? 0),
+      polygonOffsetUnits: -(streamBias ?? 0),
       uniforms: {
         map: { value: map },
         holes: { value: Array.from({ length: 8 }, (_, i) => holes[i] ?? new THREE.Vector4()) },
@@ -75,14 +93,18 @@ export function TerrainPatch({
       },
     });
     return { mat, hazeDist, fade, holeCount };
-  }, [map, holes, patch.edge, theme]);
+  }, [map, holes, patch.edge, theme, streamBias]);
   useEffect(() => () => mat.dispose(), [mat]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useFrame(({ camera }) => {
     // haze scales with how high we are, so close-ups stay crisp and the region looks deep
     const alt = Math.max(1, camera.position.length() - R);
     hazeDist.value = alt * 14 + 20;
-    fade.value = detailFade(patch.level, alt);
+    if (streamBias !== undefined) {
+      const t = Math.min(1, (performance.now() - born) / 450);
+      fade.value = t * t * (3 - 2 * t);
+      if (t < 1) invalidate();
+    } else fade.value = detailFade(patch.level, alt);
     // only cut holes once the finer layer fully covers them, or the fade shows the globe through
     holeCount.value = detailFade(patch.level + 1, alt) > 0.999 ? holes.length : 0;
   });

@@ -9,6 +9,7 @@ import { Globe } from "./Globe";
 import { type LabelMap, Rig } from "./Rig";
 import { Routes } from "./Routes";
 import { Stars } from "./Stars";
+import { StreamLayer } from "./StreamLayer";
 import { TerrainPatch } from "./TerrainPatch";
 import { buildLegPaths } from "./legs";
 import { surfaceRadius, usablePatches } from "./terrain";
@@ -38,7 +39,8 @@ export function GlobeScene({
   onReady,
 }: SceneProps) {
   const journey = useJourney();
-  const terrain = useTerrain(assets.terrain);
+  // streamed tiles cover the whole planet, so baked patches are not drawn beside them
+  const terrain = useTerrain(assets.tiles ? undefined : assets.terrain);
   const patches = useMemo(
     () => usablePatches(terrain.patches, compact),
     [terrain.patches, compact],
@@ -87,6 +89,7 @@ export function GlobeScene({
           />
         ) : null;
       })}
+      {assets.tiles && <StreamLayer template={assets.tiles} theme={theme} />}
       <Routes paths={paths} c={c} />
       <Beacons stops={stops} patches={patches} />
       <Rig c={c} labels={labels} patches={patches} paths={paths} freeLook={freeLook} />

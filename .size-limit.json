@@ -29,6 +29,6 @@
       "zod",
       "lucide-react"
     ],
-    "limit": "42 kB"
+    "limit": "45 kB"
   }
 ]
