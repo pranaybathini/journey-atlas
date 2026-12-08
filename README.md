@@ -87,8 +87,9 @@ Open `src/journey.json` and change the places and the words. To check that you d
 npx journey-atlas check src/journey.json
 ```
 
-It tells you in plain words what to fix. How every field works is in the
-[content guide](docs/content-format.md).
+It tells you in plain words what to fix. New to this? Follow
+[How to write a journey](docs/write-a-journey.md), a step-by-step guide. Every field is listed in the
+[content reference](docs/content-format.md).
 
 ## Extras (all optional)
 
@@ -100,7 +101,7 @@ Every extra is one small change.
 | Let people drag the globe with a mouse | `<Journey ... freeLook />` |
 | Hide the character, show only a text card | `<Journey ... narrator={null} />` |
 | Use a cartoon pet as the guide | `npm i sprite-buddy`, then `narrator={spriteBuddyNarrator("/pets/index.json")}` (import it from `journey-atlas/sprite-buddy`) |
-| Sharper pictures when zoomed in | See [Sharp, high-quality pictures](#sharp-high-quality-pictures) |
+| Sharper pictures when zoomed in | `assets={{ earthTexture, tiles: EOX_SENTINEL_TILES }}` streams sharp imagery for the whole planet (import `EOX_SENTINEL_TILES` from `journey-atlas/react`; show the credit). Or see [Sharp, high-quality pictures](#sharp-high-quality-pictures) to bake a few places |
 | Follow a real road, train or hike | `npx journey-atlas route track.gpx --into src/journey.json --leg from:to` (flights are drawn as arcs by themselves) |
 
 ## Sharp, high-quality pictures

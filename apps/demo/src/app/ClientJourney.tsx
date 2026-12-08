@@ -1,7 +1,7 @@
 "use client";
 
 import type { Theme } from "journey-atlas/react";
-import { Journey } from "journey-atlas/react";
+import { EOX_SENTINEL_TILES, Journey } from "journey-atlas/react";
 import { spriteBuddyNarrator } from "journey-atlas/sprite-buddy";
 import { useMemo } from "react";
 
@@ -22,6 +22,8 @@ type Props = {
   renderer?: "auto" | "3d" | "flat" | undefined;
   /** Close-up satellite imagery and elevation around each stop. Off with `?terrain=0`. */
   terrain?: boolean | undefined;
+  /** Stream sharp satellite tiles for the whole planet instead of baked close-ups. Try `?tiles=1`. */
+  tiles?: boolean | undefined;
   /** `day` (default) or `night`; the page has no switch, so try `?theme=night`. */
   theme?: Theme | undefined;
   /** Where this journey's baked terrain is. Default: the main demo's. */
@@ -38,6 +40,7 @@ export default function ClientJourney({
   content,
   renderer,
   terrain,
+  tiles,
   theme,
   terrainUrl,
   petsUrl = "/pets/index.json",
@@ -45,8 +48,11 @@ export default function ClientJourney({
   freeLook,
 }: Props) {
   const narrator = useMemo(() => spriteBuddyNarrator(petsUrl), [petsUrl]);
-  const assets =
-    terrain === false ? flatEarth : { ...detailed, terrain: terrainUrl ?? detailed.terrain };
+  const assets = tiles
+    ? { ...flatEarth, tiles: EOX_SENTINEL_TILES, attribution: detailed.attribution }
+    : terrain === false
+      ? flatEarth
+      : { ...detailed, terrain: terrainUrl ?? detailed.terrain };
   return (
     <>
       <Journey
@@ -67,6 +73,7 @@ export default function ClientJourney({
         >
           {[
             ["Night sky", "/?theme=night"],
+            ["Streamed satellite tiles", "/?tiles=1"],
             ["Flat map instead of globe", "/?renderer=flat"],
             ["Drag the globe with a mouse", "/?look=1"],
             ...(fixedPet ? [] : [["Change the guide", "/pets"]]),
