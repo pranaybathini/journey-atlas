@@ -198,3 +198,7 @@ Code: MIT ([LICENSE](LICENSE)).
 | Land outline | Natural Earth 110m | Public domain ([details](packages/journey-atlas/assets/CREDITS.md)) |
 | Sample pet "Blip" | sprite-buddy | CC0 |
 | Demo photo | drawn for this project | CC0 |
+
+## Support
+
+If this project helped you, you can [support my work](https://pranaybathini.com/support).
