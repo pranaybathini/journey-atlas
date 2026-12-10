@@ -36,7 +36,9 @@
   },
   "pnpm": {
     "overrides": {
-      "cross-spawn": ">=7.1.1"
+      "cross-spawn": ">=7.1.1",
+      "tsup>esbuild": "^0.28.1",
+      "bundle-require>esbuild": "^0.28.1"
     }
   }
 }
