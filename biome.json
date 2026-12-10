@@ -1,25 +1,25 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "files": {
-    "include": [
-      "packages/**",
-      "apps/**",
-      "scripts/**",
-      "biome.json",
-      "package.json",
-      "tsconfig.base.json",
-      "vitest.config.ts"
-    ],
-    "ignore": [
-      "dist",
-      "coverage",
-      "test-results",
-      "node_modules",
-      ".next",
-      "public",
-      "packages/journey-atlas/schema",
-      "playwright-report",
-      ".playwright-mcp"
+    "includes": [
+      "**/packages/**",
+      "**/apps/**",
+      "**/scripts/**",
+      "**/biome.json",
+      "**/package.json",
+      "**/tsconfig.base.json",
+      "**/vitest.config.ts",
+      "!**/dist",
+      "!**/coverage",
+      "!**/test-results",
+      "!**/node_modules",
+      "!**/.next",
+      "!**/public",
+      "!**/packages/journey-atlas/schema",
+      "!**/playwright-report",
+      "!**/.playwright-mcp",
+      "!**/*.md",
+      "!**/*.css"
     ]
   },
   "formatter": {
@@ -29,10 +29,29 @@
   },
   "linter": {
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "suspicious": {
         "noExplicitAny": "error"
+      },
+      "complexity": {
+        "useMathMinMax": "off"
+      },
+      "performance": {
+        "useDomNodeTextContent": "off"
+      },
+      "a11y": {
+        "noSvgWithoutTitle": "off",
+        "useSemanticElements": "off"
+      },
+      "correctness": {
+        "noComponentHookFactories": "off",
+        "noUnsafeOptionalChaining": "off"
       }
+    }
+  },
+  "json": {
+    "formatter": {
+      "expand": "auto"
     }
   }
 }

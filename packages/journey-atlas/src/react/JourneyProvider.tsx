@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo } from "react";
-import { type Journey, compileJourney, isJourney } from "../core";
+import { compileJourney, isJourney, type Journey } from "../core";
 import { JourneyContext } from "./useJourney";
 
 export interface JourneyProviderProps {

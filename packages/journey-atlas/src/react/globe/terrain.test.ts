@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { EARTH_KM } from "../../core";
 import {
-  EXAG,
-  type PatchData,
   decodePatch,
   decodePatches,
   detailFade,
+  EXAG,
   orderPatches,
+  type PatchData,
   surfaceRadius,
   usablePatches,
 } from "./terrain";

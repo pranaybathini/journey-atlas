@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  type Journey,
   activeLeg,
   compileJourney,
   easeFlight,
   glideSeconds,
+  type Journey,
   legT,
   planFlight,
   viewAt,

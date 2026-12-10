@@ -1,4 +1,4 @@
-import { type ConsoleMessage, type Page, expect } from "@playwright/test";
+import { type ConsoleMessage, expect, type Page } from "@playwright/test";
 import journey from "../content/journey.json";
 
 export const content = journey;

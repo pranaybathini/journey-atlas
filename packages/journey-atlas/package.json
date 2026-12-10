@@ -15,7 +15,7 @@
     "url": "https://github.com/pranaybathini/journey-atlas/issues"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "publishConfig": {
     "access": "public",
@@ -103,6 +103,6 @@
     "react-dom": "^19.3.1",
     "sprite-buddy": "^0.1.1",
     "three": "^0.170.0",
-    "tsup": "^8.3.0"
+    "tsup": "^9.0.0"
   }
 }

@@ -1,4 +1,4 @@
-import { type ReactNode, createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import type { Pose } from "../../core";
 
 /** Draws the narrator. `still` asks for no animation (reduced motion). */

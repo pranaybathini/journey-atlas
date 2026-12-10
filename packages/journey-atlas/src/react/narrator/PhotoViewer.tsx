@@ -14,7 +14,11 @@ export function PhotoViewer({
   open,
   reduce,
   onClose,
-}: { open: OpenPhoto | null; reduce: boolean; onClose: () => void }) {
+}: {
+  open: OpenPhoto | null;
+  reduce: boolean;
+  onClose: () => void;
+}) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {

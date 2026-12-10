@@ -8,15 +8,15 @@ import {
   useRef,
   useState,
 } from "react";
-import { JourneyProvider } from "./JourneyProvider";
 import { cn } from "./cn";
 import type { JourneyGlobeProps } from "./globe/JourneyGlobe";
 import type { Assets } from "./globe/types";
+import { JourneyProvider } from "./JourneyProvider";
 import { lazyClient } from "./lazy";
-import { Narrator } from "./narrator/Narrator";
 import type { NarratorAdapter } from "./narrator/adapter";
-import { StoryText } from "./story/StoryText";
+import { Narrator } from "./narrator/Narrator";
 import { overviewNeedsFlatMap } from "./story/overview";
+import { StoryText } from "./story/StoryText";
 import { travelSeconds } from "./story/timing";
 import { useScrollJourney } from "./story/useScrollJourney";
 import { SKY, type Theme } from "./theme";

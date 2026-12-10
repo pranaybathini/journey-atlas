@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  MAX_ZOOM,
   latToY,
   lonToX,
+  MAX_ZOOM,
   tileUrl,
   windowAround,
   windowBox,

@@ -1,4 +1,4 @@
-import { D2R, EARTH_KM, type Journey, angleBetween } from "../../core";
+import { angleBetween, D2R, EARTH_KM, type Journey } from "../../core";
 
 /**
  * Whether chapter `i` is an overview that the 3D globe cannot show: one of the stops is over the

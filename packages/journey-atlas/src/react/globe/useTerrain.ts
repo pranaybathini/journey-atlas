@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { type Patch, type PatchData, decodePatches } from "./terrain";
+import { decodePatches, type Patch, type PatchData } from "./terrain";
 
 export type TerrainState = { ready: boolean; patches: Patch[] };
 

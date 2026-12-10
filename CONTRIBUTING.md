@@ -1,6 +1,6 @@
 # Contributing
 
-Node 20 or newer and pnpm 9.
+Node 22 or newer and pnpm 9.
 
 ```sh
 pnpm install

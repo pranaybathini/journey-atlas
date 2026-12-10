@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sampleJson from "../../../test/fixtures/sample.json";
-import { EARTH_KM, compileJourney } from "../../core";
+import { compileJourney, EARTH_KM } from "../../core";
 import { buildLegPaths } from "./legs";
 
 const journey = () => compileJourney(structuredClone(sampleJson));

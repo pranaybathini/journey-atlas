@@ -2,9 +2,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, describe, expect, it, vi } from "vitest";
 import sampleJson from "../../../test/fixtures/sample.json";
 import { JourneyProvider } from "../JourneyProvider";
+import type { NarratorAdapter } from "./adapter";
 import { MAX_DOTS } from "./Bubble";
 import { Narrator } from "./Narrator";
-import type { NarratorAdapter } from "./adapter";
 
 afterEach(cleanup);
 

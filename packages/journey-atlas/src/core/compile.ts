@@ -1,23 +1,23 @@
 import { JourneyContentError } from "./errors";
-import { type FlightPlan, WIDTH, groundProgress, planFlight } from "./math/flight";
+import { type FlightPlan, groundProgress, planFlight, WIDTH } from "./math/flight";
 import { slerpInto } from "./math/greatCircle";
 import {
+  angleBetween,
   D2R,
   EARTH_KM,
   type LatLon,
-  type View,
-  angleBetween,
   latLon,
   unitVector,
+  type View,
   vectorAngle,
 } from "./math/units";
 import {
   type Chapter,
   type JourneyContent,
   type Leg,
+  parseContent,
   type Stop,
   type ViewSpec,
-  parseContent,
 } from "./schema";
 
 /** Range (km) of the opening `'world'` view, far enough out to show the whole Earth. */

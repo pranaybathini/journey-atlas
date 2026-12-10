@@ -4,10 +4,10 @@ import { Component, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import sampleJson from "../../test/fixtures/sample.json";
-import { ICON_NAMES, type Journey, JourneyContentError, compileJourney } from "../core";
-import { JourneyProvider } from "./JourneyProvider";
+import { compileJourney, ICON_NAMES, type Journey, JourneyContentError } from "../core";
 import { cn } from "./cn";
 import { resolveIcon } from "./icons";
+import { JourneyProvider } from "./JourneyProvider";
 import { lazyClient } from "./lazy";
 import { useJourney } from "./useJourney";
 

@@ -7,15 +7,15 @@ import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { extname } from "node:path";
 import { parseArgs } from "node:util";
 import {
-  JourneyContentError,
-  RouteImportError,
   compileJourney,
   defaultLegs,
+  JourneyContentError,
   lintJourney,
   parseContent,
   parseGeoJson,
   parseGpx,
   parseOsrmRoute,
+  RouteImportError,
   routeToVia,
 } from "../dist/index.js";
 

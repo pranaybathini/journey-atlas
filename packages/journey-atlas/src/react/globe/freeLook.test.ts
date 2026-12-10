@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RETURN_MS, applyLook, dragToLook, returnLook } from "./freeLook";
+import { applyLook, dragToLook, RETURN_MS, returnLook } from "./freeLook";
 
 describe("dragToLook", () => {
   it("turns the globe the way the pointer drags: right shows the west, down shows the north", () => {

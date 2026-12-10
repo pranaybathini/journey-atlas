@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Breaking: Node 22 or newer is now required. Node 20 no longer gets security fixes.
+
 ## 0.3.0
 
 - Docs: a "How to write a journey" guide, and a `?tiles=1` switch on the demo to try the streamed satellite tiles.
