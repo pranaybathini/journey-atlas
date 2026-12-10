@@ -4,8 +4,8 @@ import * as THREE from "three";
 import { invMercY, mercY } from "../../core";
 import type { Theme } from "../theme";
 import { terrainFragment, terrainVertex } from "./shaders";
-import { EXAG, type Patch, detailFade } from "./terrain";
-import { HAZE, HAZE_DAY, R, SUN, dir } from "./three";
+import { detailFade, EXAG, type Patch } from "./terrain";
+import { dir, HAZE, HAZE_DAY, R, SUN } from "./three";
 
 function buildPatch(p: Patch) {
   const n = p.n;

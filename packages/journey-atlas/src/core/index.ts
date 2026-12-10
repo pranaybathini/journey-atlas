@@ -1,10 +1,10 @@
-export * from "./schema";
-export * from "./errors";
-export * from "./modes";
-export * from "./math";
+export { type BakePatch, type BakeStop, MAX_CHILDREN, planPatches } from "./bake";
 export * from "./compile";
-export * from "./timeline";
+export * from "./errors";
 export * from "./format";
-export * from "./routes";
 export * from "./lint";
-export { MAX_CHILDREN, planPatches, type BakePatch, type BakeStop } from "./bake";
+export * from "./math";
+export * from "./modes";
+export * from "./routes";
+export * from "./schema";
+export * from "./timeline";

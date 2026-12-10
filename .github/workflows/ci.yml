@@ -18,8 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # the package supports Node 20; the dev tools (size-limit) need 22, so the tool-only steps run there
-        node: [20, 22]
+        # the package supports Node 22 and newer; the tool-only steps run on 22
+        node: [22, 24]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

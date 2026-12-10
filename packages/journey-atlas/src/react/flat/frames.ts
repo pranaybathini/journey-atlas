@@ -2,12 +2,12 @@ import {
   D2R,
   EARTH_KM,
   type Fit,
-  type Journey,
-  type LatLon,
-  WIDTH,
   fitBounds,
   invMercY,
+  type Journey,
+  type LatLon,
   mercatorY,
+  WIDTH,
 } from "../../core";
 
 /** Camera ranges (km) from here up show the whole journey rather than one place. */

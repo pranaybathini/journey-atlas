@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_ARC,
-  JourneyContentError,
-  WORLD_RANGE,
   compileJourney,
+  DEFAULT_ARC,
   isJourney,
+  JourneyContentError,
   normalizeLon,
   viewAt,
+  WORLD_RANGE,
 } from "./index";
 
 // biome-ignore lint/suspicious/noExplicitAny: tests build arbitrary JSON

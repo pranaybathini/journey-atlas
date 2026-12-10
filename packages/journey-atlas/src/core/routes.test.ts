@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  RouteImportError,
   parseGeoJson,
   parseGpx,
   parseOsrmRoute,
+  RouteImportError,
   routeToVia,
   simplifyRoute,
 } from "./routes";

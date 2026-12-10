@@ -11,7 +11,11 @@ export function Globe({
   map,
   holes,
   theme,
-}: { map: THREE.Texture; holes: THREE.Vector4[]; theme: Theme }) {
+}: {
+  map: THREE.Texture;
+  holes: THREE.Vector4[];
+  theme: Theme;
+}) {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({

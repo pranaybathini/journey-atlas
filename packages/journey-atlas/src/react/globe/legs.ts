@@ -1,4 +1,4 @@
-import { EARTH_KM, type Journey, type LatLon, arcPoints, cumulative, unitVector } from "../../core";
+import { arcPoints, cumulative, EARTH_KM, type Journey, type LatLon, unitVector } from "../../core";
 
 export type Vec3 = [number, number, number];
 

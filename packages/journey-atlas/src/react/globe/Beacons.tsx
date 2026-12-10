@@ -4,13 +4,16 @@ import * as THREE from "three";
 import type { Stop } from "../../core";
 import { beamFragment, beamVertex } from "./shaders";
 import { type Patch, surfaceRadius } from "./terrain";
-import { R, ROUTE, dir } from "./three";
+import { dir, R, ROUTE } from "./three";
 
 /** A light beam standing on each stop, a constant size on screen from village scale to the whole region. */
 export function Beacons({
   stops,
   patches,
-}: { stops: readonly (readonly [string, Stop])[]; patches: readonly Patch[] }) {
+}: {
+  stops: readonly (readonly [string, Stop])[];
+  patches: readonly Patch[];
+}) {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({

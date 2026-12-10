@@ -1,4 +1,4 @@
-import { type Journey, glideSeconds } from "../../core";
+import { glideSeconds, type Journey } from "../../core";
 
 /**
  * Seconds the opening dive from the whole-Earth view to the first place takes. The generic glide

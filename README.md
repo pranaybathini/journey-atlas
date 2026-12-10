@@ -28,7 +28,7 @@ Anyone with a journey to tell. You write the places and the words; the library d
 - Works with screen readers and search engines: the whole story is also in the page as text.
 - No WebGL? You get a flat map. Reduced motion? The globe cuts instead of flying.
 
-> Early version (0.1). ESM only. Node 20 or newer.
+> Early version (0.1). ESM only. Node 22 or newer.
 
 ## What you need first
 

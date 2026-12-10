@@ -1,5 +1,5 @@
 import { slerpInto } from "./greatCircle";
-import { D2R, EARTH_KM, type View, unitVector, vectorAngle } from "./units";
+import { D2R, EARTH_KM, unitVector, type View, vectorAngle } from "./units";
 
 /** Sine ease in and out, gentler at both ends than a smoothstep, so each flight lifts off and lands softly. */
 export const easeFlight = (t: number): number =>

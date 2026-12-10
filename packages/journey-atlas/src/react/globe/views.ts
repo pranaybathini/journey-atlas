@@ -1,4 +1,4 @@
-import { type Journey, type View, normalizeLon, planFlight } from "../../core";
+import { type Journey, normalizeLon, planFlight, type View } from "../../core";
 
 /** Fraction of the way a phone view leans from the chapter's view onto its stop. */
 const NEAR_LEAN = 0.4;

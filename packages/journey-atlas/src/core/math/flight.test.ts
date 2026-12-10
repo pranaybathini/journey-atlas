@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type View, easeFlight, groundProgress, planFlight, sampleFlight } from "../index";
+import { easeFlight, groundProgress, planFlight, sampleFlight, type View } from "../index";
 
 const v = (lat: number, lon: number, range: number, tilt: number): View => ({
   lat,

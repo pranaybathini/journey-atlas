@@ -4,8 +4,8 @@ import {
   BUILT_IN_MODES,
   ICON_NAMES,
   JourneyContentError,
-  SCHEMA_VERSION,
   parseContent,
+  SCHEMA_VERSION,
   toJsonSchema,
 } from "./index";
 

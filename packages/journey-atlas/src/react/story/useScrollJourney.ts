@@ -1,4 +1,4 @@
-import { type MotionValue, animate, useMotionValue, useReducedMotion } from "framer-motion";
+import { animate, type MotionValue, useMotionValue, useReducedMotion } from "framer-motion";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { type Follow, smoothDamp } from "../../core";
 import { useJourney } from "../useJourney";

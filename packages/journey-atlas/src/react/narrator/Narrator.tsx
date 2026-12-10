@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import type { Pose } from "../../core";
 import { modeOf } from "../modeDef";
 import { useJourney } from "../useJourney";
+import { emojiNarrator, type NarratorAdapter } from "./adapter";
 import { Bubble } from "./Bubble";
 import { type OpenPhoto, PhotoViewer } from "./PhotoViewer";
-import { type NarratorAdapter, emojiNarrator } from "./adapter";
 import { useTypewriter } from "./useTypewriter";
 
 /** Character width for the current screen, from the width wanted on a wide one. */

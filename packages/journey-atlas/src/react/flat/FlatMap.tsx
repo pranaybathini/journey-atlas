@@ -9,11 +9,11 @@ import { MapPin } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import land from "../../../assets/land-110m.json";
 import {
+  activeLeg,
   D2R,
   EARTH_KM,
   type Fit,
   type Journey,
-  activeLeg,
   legT,
   lerpFit,
   mercatorY,
@@ -28,7 +28,7 @@ import { LAND, LAND_LINE, ROUTE_CSS, SEA, type Theme } from "../theme";
 import { useJourney } from "../useJourney";
 import { chapterFits } from "./frames";
 import { landPathD } from "./landPath";
-import { type FlatLeg, buildFlatLegs } from "./legs";
+import { buildFlatLegs, type FlatLeg } from "./legs";
 
 const LAND_D = landPathD(land.rings as [number, number][][]);
 const BAR_PX = 72;
@@ -84,7 +84,12 @@ function LegPath({
   leg,
   ghost,
   ctx,
-}: { index: number; leg: FlatLeg; ghost?: boolean; ctx: Ctx }) {
+}: {
+  index: number;
+  leg: FlatLeg;
+  ghost?: boolean;
+  ctx: Ctx;
+}) {
   const journey = useJourney();
   const d = useTransform(() => {
     const fit = ctx.camera.get();
@@ -161,7 +166,10 @@ function Pin({ id, journey, ctx }: { id: string; journey: Journey; ctx: Ctx }) {
 function AreaLabel({
   area,
   ctx,
-}: { area: { id: string; label: string; lat: number; lon: number }; ctx: Ctx }) {
+}: {
+  area: { id: string; label: string; lat: number; lon: number };
+  ctx: Ctx;
+}) {
   const pos = useTransform(() => {
     const fit = ctx.camera.get();
     if (!fit) return { x: -9999, y: -9999 };

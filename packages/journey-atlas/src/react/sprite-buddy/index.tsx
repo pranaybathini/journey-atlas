@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  type Pet,
-  PetPlayer,
-  type PetState,
   getSettings,
   listCustomPets,
   loadPet,
   loadPetList,
   onCustomPets,
   onSettings,
+  type Pet,
+  PetPlayer,
+  type PetState,
 } from "sprite-buddy";
 import type { Pose } from "../../core";
 import type { NarratorAdapter } from "../narrator/adapter";

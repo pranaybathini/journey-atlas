@@ -1,4 +1,4 @@
-import { type Journey, type LatLon, cumulative } from "../../core";
+import { cumulative, type Journey, type LatLon } from "../../core";
 
 /** A leg as a polyline of `[lon, lat, 0]` triples. Longitudes run on past 180 rather than wrapping. */
 export type FlatLeg = {

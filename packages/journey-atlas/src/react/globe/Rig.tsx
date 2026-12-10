@@ -2,13 +2,13 @@ import { useFrame, useThree } from "@react-three/fiber";
 import type { MotionValue } from "framer-motion";
 import { type RefObject, useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { type View, activeLeg, formatKm, latLon, legT, pointAt, viewAt } from "../../core";
+import { activeLeg, formatKm, latLon, legT, pointAt, type View, viewAt } from "../../core";
 import { useJourney } from "../useJourney";
-import { type Look, applyLook, dragToLook, returnLook } from "./freeLook";
+import { applyLook, dragToLook, type Look, returnLook } from "./freeLook";
 import { type LabelBox, layoutLabels } from "./labelLayout";
 import type { LegPath } from "./legs";
 import { type Patch, surfaceRadius } from "./terrain";
-import { R, dir } from "./three";
+import { dir, R } from "./three";
 import { phoneJourney } from "./views";
 
 const HEADER = 64;

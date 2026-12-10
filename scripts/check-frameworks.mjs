@@ -11,7 +11,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { KINDS, createApp, packLocal } from "./new-app.mjs";
+import { createApp, KINDS, packLocal } from "./new-app.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const only = process.argv[2];
