@@ -1,0 +1,355 @@
+@import 'tailwindcss';
+@import 'journey-atlas/styles.css';
+
+/*
+ * Journey Atlas site. An atlas look: hairline rules, square plates, a serif display face and small coordinate labels.
+ * Three themes set on <html data-theme>. Paper is the default.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #e9edf2;
+  --line: rgb(15 27 45 / 0.14);
+  --edge: rgb(15 27 45 / 0.75);
+  --fg: #0f1b2d;
+  --fg-muted: #46546a;
+  --fg-subtle: #566379;
+  --accent: #c8442f;
+  --accent-hover: #ad3624;
+  --accent-soft: rgb(200 68 47 / 0.1);
+  --accent-fg: #ffffff;
+  --pop: #1f5f8b;
+  --pop-soft: rgb(31 95 139 / 0.1);
+  --hard: 0 18px 40px -22px rgb(15 27 45 / 0.45);
+  --code-bg: #0c1626;
+  --code-fg: #e6edf7;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #070d1a;
+  --surface: #0e172b;
+  --surface-2: #17233f;
+  --line: rgb(190 210 255 / 0.14);
+  --edge: rgb(190 210 255 / 0.4);
+  --fg: #eef3ff;
+  --fg-muted: #aab7d2;
+  --fg-subtle: #7f8ca8;
+  --accent: #f2b04c;
+  --accent-hover: #f7c268;
+  --accent-soft: rgb(242 176 76 / 0.13);
+  --accent-fg: #1d1300;
+  --pop: #7cc0ee;
+  --pop-soft: rgb(124 192 238 / 0.12);
+  --hard: 0 20px 44px -22px rgb(0 0 0 / 0.8);
+  --code-bg: #0a1224;
+  --code-fg: #e4ecfb;
+}
+:root[data-theme='paper'] {
+  color-scheme: light;
+  --bg: #efe5cf;
+  --surface: #f7f0df;
+  --surface-2: #e3d6b8;
+  --line: rgb(60 42 12 / 0.2);
+  --edge: rgb(42 31 14 / 0.8);
+  --fg: #2a1f0e;
+  --fg-muted: #594a30;
+  --fg-subtle: #5f5030;
+  --accent: #a8381f;
+  --accent-hover: #8c2d17;
+  --accent-soft: rgb(168 56 31 / 0.12);
+  --accent-fg: #fbf3df;
+  --pop: #2f5f7a;
+  --pop-soft: rgb(47 95 122 / 0.12);
+  --hard: 0 18px 38px -22px rgb(60 42 12 / 0.55);
+  --code-bg: #2b2112;
+  --code-fg: #f1e8d0;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-pop: var(--pop);
+  --color-pop-soft: var(--pop-soft);
+  --color-code: var(--code-bg);
+  --color-code-fg: var(--code-fg);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --shadow-hard: var(--hard);
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+body {
+  font-family: var(--font-sans);
+  transition: background-color 0.25s;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Tailwind resets the pointer. Everything you can click gets the hand back. */
+button,
+[role='button'],
+[role='tab'],
+a[href],
+summary,
+select,
+label[for],
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'],
+[aria-pressed] {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+@layer components {
+  .plate {
+    border: 1px solid var(--edge);
+    background: var(--surface);
+    box-shadow: var(--hard);
+    border-radius: 3px;
+    position: relative;
+  }
+  .sticker { border: 1px solid var(--edge); border-radius: 3px; background: var(--surface); box-shadow: var(--hard); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 2.9rem; padding: 0 1.4rem; border: 1px solid var(--accent); border-radius: 3px;
+    background: var(--accent); color: var(--accent-fg); font-weight: 650; letter-spacing: 0.01em;
+    transition: background-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  }
+  .btn:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 8px 18px -10px var(--accent); }
+  .btn:active { transform: translateY(1px); box-shadow: none; }
+  .btn-quiet { background: transparent; color: var(--fg); border-color: var(--edge); }
+  .btn-quiet:hover { background: var(--surface-2); box-shadow: none; }
+  .btn-pop { background: var(--pop); border-color: var(--pop); color: #fff; }
+  .chip {
+    display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.9rem;
+    border: 1px solid var(--edge); border-radius: 3px; background: transparent; color: var(--fg);
+    font-size: 0.875rem; font-weight: 600; transition: background-color 0.12s;
+  }
+  .chip:hover { background: var(--surface-2); }
+  .chip[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
+  .pixel { font-family: ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.72rem; }
+  .link { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .link:hover { color: var(--accent); }
+  /* A graticule of fine lines, like the grid of a map, for the places that hold a globe. */
+  .graticule {
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .ticks::before, .ticks::after {
+    content: ''; position: absolute; width: 14px; height: 14px; border: 2px solid var(--accent); pointer-events: none;
+  }
+  .ticks::before { top: -7px; left: -7px; border-right: 0; border-bottom: 0; }
+  .ticks::after { bottom: -7px; right: -7px; border-left: 0; border-top: 0; }
+}
+
+/* Long-form docs and posts. */
+.prose-site {
+  max-width: 68ch;
+  color: var(--fg-muted);
+  line-height: 1.8;
+  font-size: 1.0625rem;
+}
+.prose-site > :first-child {
+  margin-top: 0;
+}
+.prose-site h2 {
+  margin: 3rem 0 0.8rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  color: var(--fg);
+  scroll-margin-top: 5.5rem;
+}
+.prose-site h3 {
+  margin: 2rem 0 0.5rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--fg);
+  scroll-margin-top: 5.5rem;
+}
+.prose-site p,
+.prose-site ul,
+.prose-site ol,
+.prose-site table,
+.prose-site blockquote,
+.prose-site .code-block {
+  margin: 1.1rem 0;
+}
+.prose-site ul {
+  padding-left: 1.3rem;
+  list-style: disc;
+}
+.prose-site ol {
+  padding-left: 1.3rem;
+  list-style: decimal;
+}
+.prose-site li {
+  margin: 0.45rem 0;
+}
+.prose-site li::marker {
+  color: var(--accent);
+}
+.prose-site strong {
+  color: var(--fg);
+  font-weight: 700;
+}
+.prose-site a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.prose-site a:hover {
+  color: var(--accent);
+}
+.prose-site :not(pre) > code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.875em;
+  padding: 0.12em 0.42em;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.prose-site table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.prose-site th,
+.prose-site td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.65rem 1rem 0.65rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-site th {
+  color: var(--fg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.prose-site blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  color: var(--fg);
+  font-size: 1.1rem;
+}
+.prose-site figure:not(.code-block) a {
+  display: block;
+}
+.prose-site figure:not(.code-block) img {
+  transition: transform 0.2s;
+}
+.prose-site figure:not(.code-block) a:hover img {
+  transform: scale(1.01);
+}
+
+/* Code. The block is always dark so the colours stay the same in every theme. */
+.code-block pre {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+}
+.hljs {
+  color: var(--code-fg);
+  background: none;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #8aa39a;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag,
+.hljs-meta .hljs-keyword {
+  color: #ff9d6c;
+}
+.hljs-string,
+.hljs-template-variable,
+.hljs-addition,
+.hljs-regexp {
+  color: #9be8c4;
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-property {
+  color: #ffd479;
+}
+.hljs-title,
+.hljs-title.function_,
+.hljs-section {
+  color: #82cdf7;
+}
+.hljs-name,
+.hljs-tag,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: #7fd6ff;
+}
+.hljs-built_in,
+.hljs-type,
+.hljs-class .hljs-title {
+  color: #f6b7e0;
+}
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-variable,
+.hljs-params {
+  color: #ffd479;
+}
+.hljs-meta {
+  color: #b7b3a2;
+}
+.hljs-deletion {
+  color: #ff9b9b;
+}
+.hljs-punctuation,
+.hljs-operator {
+  color: #c8d2cb;
+}
+

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "title": "Our honeymoon in Italy",
+    "subtitle": "An example trip diary made with journey-atlas"
+  },
+  "stops": {
+    "london": {
+      "label": "London",
+      "lat": 51.51,
+      "lon": -0.13,
+      "icon": "house",
+      "labelSide": "left",
+      "photos": [
+        {
+          "url": "/journey/photos/london.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    },
+    "rome": {
+      "label": "Rome",
+      "lat": 41.9,
+      "lon": 12.5,
+      "icon": "map-pin",
+      "photos": [
+        {
+          "url": "/journey/photos/rome.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    },
+    "florence": {
+      "label": "Florence",
+      "lat": 43.77,
+      "lon": 11.26,
+      "icon": "camera",
+      "labelSide": "left",
+      "photos": [
+        {
+          "url": "/journey/photos/florence.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    },
+    "venice": {
+      "label": "Venice",
+      "lat": 45.44,
+      "lon": 12.33,
+      "icon": "heart",
+      "photos": [
+        {
+          "url": "/journey/photos/venice.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    }
+  },
+  "chapters": [
+    {
+      "mode": "intro",
+      "when": "Always",
+      "title": "Two weeks, three cities",
+      "where": "Earth",
+      "lines": [
+        "We are fictional newlyweds, but the trip is real code.",
+        "Scroll to follow us south."
+      ],
+      "poses": ["wave", "point"],
+      "view": "world"
+    },
+    {
+      "mode": "home",
+      "when": "Day 0",
+      "title": "Packing at home",
+      "where": "London, England",
+      "lines": ["One suitcase each and far too many shoes."],
+      "poses": ["wave"],
+      "stop": "london",
+      "view": {
+        "stop": "london",
+        "range": 1500,
+        "tilt": 35
+      }
+    },
+    {
+      "mode": "flight",
+      "when": "Days 1 to 5",
+      "title": "Rome in the heat",
+      "where": "Rome, Italy",
+      "lines": ["We ate our weight in cacio e pepe and walked until midnight."],
+      "poses": ["yes", "thumbsUp"],
+      "stop": "rome",
+      "distance": "1,430 km",
+      "tools": ["Guidebook", "Good shoes"],
+      "view": {
+        "stop": "rome",
+        "range": 900,
+        "tilt": 45
+      }
+    },
+    {
+      "mode": "train",
+      "when": "Days 6 to 9",
+      "title": "Slow mornings in Florence",
+      "where": "Florence, Italy",
+      "lines": ["Museums before ten and gelato after."],
+      "poses": ["point", "yes"],
+      "stop": "florence",
+      "distance": "231 km",
+      "view": {
+        "stop": "florence",
+        "range": 600,
+        "tilt": 50
+      }
+    },
+    {
+      "mode": "train",
+      "when": "Days 10 to 14",
+      "title": "Getting lost in Venice",
+      "where": "Venice, Italy",
+      "lines": ["Every wrong turn ended somewhere better."],
+      "poses": ["thumbsUp", "dance"],
+      "stop": "venice",
+      "distance": "204 km",
+      "view": {
+        "stop": "venice",
+        "range": 500,
+        "tilt": 50
+      }
+    },
+    {
+      "mode": "overview",
+      "when": "The whole trip",
+      "title": "Three cities in two weeks",
+      "where": "London to Venice",
+      "lines": ["That is our whole honeymoon on one map."],
+      "poses": ["dance"],
+      "view": "fit"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "title": "Nia's story",
+    "subtitle": "An example life story made with journey-atlas"
+  },
+  "stops": {
+    "nairobi": {
+      "label": "Nairobi",
+      "lat": -1.29,
+      "lon": 36.82,
+      "icon": "house",
+      "labelSide": "left",
+      "photos": [
+        {
+          "url": "/journey/photos/nairobi.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    },
+    "manchester": {
+      "label": "Manchester",
+      "lat": 53.48,
+      "lon": -2.24,
+      "icon": "graduation-cap",
+      "labelSide": "left",
+      "photos": [
+        {
+          "url": "/journey/photos/manchester.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    },
+    "berlin": {
+      "label": "Berlin",
+      "lat": 52.52,
+      "lon": 13.4,
+      "icon": "briefcase",
+      "photos": [
+        {
+          "url": "/journey/photos/berlin.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    },
+    "singapore": {
+      "label": "Singapore",
+      "lat": 1.35,
+      "lon": 103.82,
+      "icon": "laptop",
+      "photos": [
+        {
+          "url": "/journey/photos/singapore.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    }
+  },
+  "chapters": [
+    {
+      "mode": "intro",
+      "when": "Always",
+      "title": "Hello, I am Nia",
+      "where": "Earth",
+      "lines": [
+        "I am made up, but the places on this globe are real.",
+        "Scroll and I will show you where I have lived."
+      ],
+      "poses": ["wave", "point"],
+      "view": "world"
+    },
+    {
+      "mode": "home",
+      "when": "1995",
+      "title": "Growing up",
+      "where": "Nairobi, Kenya",
+      "lines": ["A garden with a mango tree and a very loud rooster."],
+      "poses": ["wave"],
+      "stop": "nairobi",
+      "view": {
+        "stop": "nairobi",
+        "range": 1800,
+        "tilt": 35
+      }
+    },
+    {
+      "mode": "flight",
+      "when": "2013",
+      "title": "Studying engineering",
+      "where": "Manchester, England",
+      "lines": ["My first winter and my first proper coat."],
+      "poses": ["yes", "thumbsUp"],
+      "stop": "manchester",
+      "distance": "6,800 km",
+      "tools": ["Laptop", "Coat"],
+      "view": {
+        "stop": "manchester",
+        "range": 700,
+        "tilt": 45
+      }
+    },
+    {
+      "mode": "flight",
+      "when": "2018",
+      "title": "A first real job",
+      "where": "Berlin, Germany",
+      "lines": ["A small team in a big old building near the river."],
+      "poses": ["point", "yes"],
+      "stop": "berlin",
+      "distance": "1,000 km",
+      "view": {
+        "stop": "berlin",
+        "range": 600,
+        "tilt": 50
+      }
+    },
+    {
+      "mode": "flight",
+      "when": "2023",
+      "title": "Building a team",
+      "where": "Singapore",
+      "lines": ["Hot and humid and the best lunches of my life."],
+      "poses": ["thumbsUp", "dance"],
+      "stop": "singapore",
+      "distance": "10,000 km",
+      "view": {
+        "stop": "singapore",
+        "range": 500,
+        "tilt": 50
+      }
+    },
+    {
+      "mode": "overview",
+      "when": "The whole trip",
+      "title": "Four cities",
+      "where": "Nairobi to Singapore",
+      "lines": ["That is my story so far. Write yours in one small file."],
+      "poses": ["dance"],
+      "view": "fit"
+    }
+  ]
+}
