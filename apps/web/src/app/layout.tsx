@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, Fraunces } from "next/font/google";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { THEME_SCRIPT } from "@/components/ThemeSwitch";
 import { site } from "@/lib/site";
-import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import "./globals.css";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
@@ -39,7 +39,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script>{THEME_SCRIPT}</script>
       </head>
-      <body className="min-h-[100dvh] bg-bg text-fg">{children}
+      <body className="min-h-[100dvh] bg-bg text-fg">
+        {children}
         <GoogleAnalytics />
       </body>
     </html>
