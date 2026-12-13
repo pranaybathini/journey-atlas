@@ -3,6 +3,8 @@
 Turn any journey into a story on a 3D globe. List the places in one small file, and readers scroll
 while the globe flies from stop to stop, draws the route, and a guide card tells what happened. The guide is an emoji by default, and you can swap in an animated pet.
 
+The live site with a demo is at [journeyatlas.pranaybathini.com](https://journeyatlas.pranaybathini.com).
+
 <!-- github-only:start -->
 [![Preview: the globe flies from Lisbon to Marrakesh while the story card follows](apps/demo/demo.gif)](apps/demo/demo.mp4)
 
