@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "title": "Pacific Coast road trip",
+    "subtitle": "An example road trip with a drawn route"
+  },
+  "modes": {
+    "drive": {
+      "label": "Drive",
+      "emoji": "🚗",
+      "icon": "map"
+    }
+  },
+  "stops": {
+    "sf": {
+      "label": "San Francisco",
+      "short": "SF",
+      "lat": 37.77,
+      "lon": -122.42,
+      "icon": "house",
+      "labelSide": "left",
+      "photos": [
+        {
+          "url": "/journey/photos/sf.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    },
+    "monterey": {
+      "label": "Monterey",
+      "lat": 36.6,
+      "lon": -121.89,
+      "icon": "camera",
+      "labelSide": "left",
+      "photos": [
+        {
+          "url": "/journey/photos/monterey.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    },
+    "bigsur": {
+      "label": "Big Sur",
+      "lat": 36.27,
+      "lon": -121.81,
+      "icon": "mountain",
+      "labelSide": "left",
+      "photos": [
+        {
+          "url": "/journey/photos/bigsur.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    },
+    "sb": {
+      "label": "Santa Barbara",
+      "short": "S. Barbara",
+      "lat": 34.42,
+      "lon": -119.7,
+      "icon": "heart",
+      "labelSide": "left",
+      "photos": [
+        {
+          "url": "/journey/photos/sb.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    },
+    "la": {
+      "label": "Los Angeles",
+      "short": "LA",
+      "lat": 34.05,
+      "lon": -118.24,
+      "icon": "sparkles",
+      "photos": [
+        {
+          "url": "/journey/photos/la.svg",
+          "credit": "Illustration made for the Journey Atlas demo",
+          "license": "CC0 1.0"
+        }
+      ]
+    }
+  },
+  "chapters": [
+    {
+      "mode": "intro",
+      "when": "Always",
+      "title": "Six days down the coast",
+      "where": "Earth",
+      "lines": ["Highway One, a borrowed convertible and no plan."],
+      "poses": ["wave", "point"],
+      "view": "world"
+    },
+    {
+      "mode": "home",
+      "when": "Day 1",
+      "title": "Leaving the fog",
+      "where": "San Francisco, California",
+      "lines": ["The bridge disappears into cloud behind us."],
+      "poses": ["wave"],
+      "stop": "sf",
+      "view": {
+        "stop": "sf",
+        "range": 700,
+        "tilt": 40
+      }
+    },
+    {
+      "mode": "drive",
+      "when": "Day 2",
+      "title": "Sea otters in Monterey",
+      "where": "Monterey, California",
+      "lines": ["We watch them crack shells on their chests for an hour."],
+      "poses": ["yes"],
+      "stop": "monterey",
+      "distance": "140 km",
+      "view": {
+        "stop": "monterey",
+        "range": 300,
+        "tilt": 50
+      }
+    },
+    {
+      "mode": "drive",
+      "when": "Day 3",
+      "title": "The cliffs of Big Sur",
+      "where": "Big Sur, California",
+      "lines": ["The road hugs the cliff and nobody talks."],
+      "poses": ["point", "thumbsUp"],
+      "stop": "bigsur",
+      "distance": "39 km",
+      "view": {
+        "stop": "bigsur",
+        "range": 250,
+        "tilt": 55
+      }
+    },
+    {
+      "mode": "drive",
+      "when": "Day 5",
+      "title": "Tacos in Santa Barbara",
+      "where": "Santa Barbara, California",
+      "lines": ["Palm trees and the first sun in four days."],
+      "poses": ["yes", "thumbsUp"],
+      "stop": "sb",
+      "distance": "298 km",
+      "view": {
+        "stop": "sb",
+        "range": 300,
+        "tilt": 50
+      }
+    },
+    {
+      "mode": "drive",
+      "when": "Day 6",
+      "title": "The end of the road",
+      "where": "Los Angeles, California",
+      "lines": ["Traffic. We missed the fog already."],
+      "poses": ["dance"],
+      "stop": "la",
+      "distance": "150 km",
+      "view": {
+        "stop": "la",
+        "range": 350,
+        "tilt": 45
+      }
+    },
+    {
+      "mode": "overview",
+      "when": "The whole trip",
+      "title": "One road, five stops",
+      "where": "California",
+      "lines": ["That is the coast. The route follows the real road."],
+      "poses": ["dance"],
+      "view": "fit"
+    }
+  ],
+  "legs": [
+    {
+      "from": "sf",
+      "to": "monterey",
+      "mode": "drive",
+      "via": [[37.3, -122.3], [36.95, -122.05]]
+    },
+    {
+      "from": "monterey",
+      "to": "bigsur",
+      "mode": "drive",
+      "via": [[36.5, -121.93]]
+    },
+    {
+      "from": "bigsur",
+      "to": "sb",
+      "mode": "drive",
+      "via": [[35.6, -121.15], [35.15, -120.65], [34.6, -120.45]]
+    },
+    {
+      "from": "sb",
+      "to": "la",
+      "mode": "drive",
+      "via": [[34.3, -119.3], [34.1, -118.8]]
+    }
+  ]
+}

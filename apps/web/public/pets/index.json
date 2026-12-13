@@ -1,0 +1,14 @@
+{
+  "pets": [
+    {
+      "id": "blip",
+      "name": "Blip",
+      "path": "blip/"
+    },
+    {
+      "id": "ember",
+      "name": "Ember",
+      "path": "ember/"
+    }
+  ]
+}
