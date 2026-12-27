@@ -15,6 +15,14 @@ export const metadata: Metadata = {
     template: "%s · Journey Atlas",
   },
   description: site.description,
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: "/icon.png", sizes: "512x512", type: "image/png" },
+      { url: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+  },
   alternates: { canonical: "./" },
   openGraph: {
     type: "website",
